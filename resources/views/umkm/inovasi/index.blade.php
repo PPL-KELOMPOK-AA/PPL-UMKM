@@ -56,8 +56,8 @@
                 </p>
             </div>
 
-            <a href="#" class="btn btn-primary">
-                <i class="bi bi-plus-lg"></i> Tambah Portofolio
+            <a href="{{ route('umkm.inovasi.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Tambah Portofolio
             </a>
         </div>
 
@@ -105,16 +105,28 @@
                         </div>
 
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
-                            <div class="d-flex gap-2">
-                                <button class="btn btn-sm btn-outline-primary" disabled>
-                                    Edit
-                                </button>
+                    <div class="d-flex gap-2">
 
-                                <button class="btn btn-sm btn-outline-danger" disabled>
-                                    Hapus
-                                </button>
-                            </div>
-                        </div>
+                        <a href="{{ route('umkm.inovasi.edit', $inovasi->id_inovasi) }}"
+                            class="btn btn-sm btn-outline-primary">
+                            Edit
+                        </a>
+
+                        <form action="{{ route('umkm.inovasi.destroy', $inovasi->id_inovasi) }}"
+                            method="POST"
+                            onsubmit="return confirm('Apakah kamu yakin ingin menghapus inovasi ini?')">
+
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                Hapus
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
 
                     </div>
                 </div>

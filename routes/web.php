@@ -128,6 +128,21 @@ Route::prefix('umkm')->name('umkm.')->group(function () {
     Route::get('/inovasi', [InovasiController::class, 'index'])
         ->name('inovasi.index');
 
+    Route::get('/inovasi/create', [InovasiController::class, 'create'])
+        ->name('inovasi.create');
+    
+    Route::post('/inovasi', [InovasiController::class, 'store'])
+    ->name('inovasi.store');
+
+    Route::get('/inovasi/{id}/edit', [InovasiController::class, 'edit'])
+    ->name('inovasi.edit');
+
+    Route::put('/inovasi/{id}', [InovasiController::class, 'update'])
+    ->name('inovasi.update');
+
+    Route::delete('/inovasi/{id}', [InovasiController::class, 'destroy'])
+    ->name('inovasi.destroy');
+
 });
 
 // ========================================== PROPOSAL UMKM ==========================================
