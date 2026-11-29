@@ -9,6 +9,7 @@ use App\Http\Controllers\Investor\ProfilController;
 use App\Http\Controllers\Umkm\InovasiController;
 use App\Http\Controllers\Investor\ProposalController as InvestorProposalController;
 use App\Http\Controllers\Pemerintah\VerifikasiController;
+use App\Http\Controllers\Pemerintah\VerifikasiUmkmController;
 use App\Http\Controllers\Umkm\ProfilController as UmkmProfilController;
 use App\Http\Controllers\Umkm\ProposalController as UmkmProposalController;
 use Illuminate\Support\Facades\DB;
@@ -99,6 +100,7 @@ Route::get('/investor/dashboard', function () {
 })->name('investor.dashboard');
 
 Route::view('/pemerintah/dashboard', 'pemerintah.dashboard')
+    ->middleware('pemerintah')
     ->name('pemerintah.dashboard');
 
 // ========================================== PROFIL ==========================================
@@ -189,7 +191,7 @@ Route::prefix('investor')->name('investor.')->group(function () {
 
 // ========================================== VERIFIKASI INVESTOR ==========================================
 
-Route::prefix('pemerintah')->name('pemerintah.')->group(function () {
+Route::prefix('pemerintah')->name('pemerintah.')->middleware('pemerintah')->group(function () {
 
     Route::get('/verifikasi/investor', [VerifikasiController::class, 'indexInvestor'])
         ->name('verifikasi.investor.index');
@@ -200,4 +202,11 @@ Route::prefix('pemerintah')->name('pemerintah.')->group(function () {
     Route::put('/verifikasi/investor/{id}', [VerifikasiController::class, 'verifikasiInvestor'])
         ->name('verifikasi.investor.update');
 
+    // Verifikasi UMKM (PKS-18)
+    Route::get('/verifikasi/umkm', [VerifikasiUmkmController::class, 'index'])
+        ->name('umkm.index');
+    Route::get('/verifikasi/umkm/{id}', [VerifikasiUmkmController::class, 'show'])
+        ->name('umkm.show');
+    Route::put('/verifikasi/umkm/{id}', [VerifikasiUmkmController::class, 'updateStatus'])
+        ->name('umkm.update');
 });

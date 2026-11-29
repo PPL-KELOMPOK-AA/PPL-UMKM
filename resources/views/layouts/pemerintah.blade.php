@@ -693,7 +693,8 @@
         <span>Verifikasi Investor</span>
     </a>
 
-    <a href="#verifikasi" class="sidebar-link">
+    <a href="{{ route('pemerintah.umkm.index') }}"
+       class="sidebar-link {{ request()->routeIs('pemerintah.umkm.*') ? 'active' : '' }}">
         <i class="bi bi-person-check"></i>
         <span>Verifikasi UMKM</span>
     </a>
