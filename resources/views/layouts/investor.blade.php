@@ -756,6 +756,11 @@
                 <i class="bi bi-lightbulb"></i>
                 <span>Daftar Inovasi</span>
             </a>
+            <a href="{{ route('investor.umkm.compare.index') }}"
+                class="sidebar-link {{ request()->routeIs('investor.umkm.compare.*') ? 'active' : '' }}">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Nilai dan Bandingkan UMKM</span>
+            </a>
             <a href="{{ route('investor.penawaran.index') }}"
             class="sidebar-link {{ request()->routeIs('investor.penawaran.*') ? 'active' : '' }}">
                 <i class="bi bi-send"></i>
@@ -842,6 +847,8 @@
                 }
             });
         });
-    </script>
+        </script>
+
+    @stack('scripts')
 </body>
 </html>
