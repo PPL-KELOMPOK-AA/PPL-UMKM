@@ -8,6 +8,7 @@ use App\Http\Controllers\Investor\PenawaranController as InvestorPenawaranContro
 use App\Http\Controllers\Investor\ProfilController;
 use App\Http\Controllers\Investor\UmkmCompareController;
 use App\Http\Controllers\Umkm\InovasiController;
+use App\Http\Controllers\Umkm\PenawaranController as UmkmPenawaranController;
 use App\Http\Controllers\Investor\ProposalController as InvestorProposalController;
 use App\Http\Controllers\Pemerintah\VerifikasiController;
 use App\Http\Controllers\Pemerintah\VerifikasiUmkmController;
@@ -161,6 +162,23 @@ Route::prefix('umkm')->name('umkm.')->group(function () {
 
     Route::post('/proposal/ajukan', [UmkmProposalController::class, 'ajukanProposal'])
         ->name('proposal.ajukan');
+    Route::get('/penawaran/{id}/pilih', [UmkmPenawaranController::class, 'pilih'])
+        ->name('penawaran.pilih');
+
+    Route::post('/penawaran/{id}/pilih', [UmkmPenawaranController::class, 'store'])
+        ->name('penawaran.store');
+
+});
+
+// ========================================== MENILAI DAN MEMBANDINGKAN UMKM ==========================================
+
+Route::prefix('investor')->name('investor.')->group(function () {
+
+    Route::get('/umkm-compare', [UmkmCompareController::class, 'index'])
+        ->name('umkm.compare.index');
+
+    Route::post('/umkm-compare', [UmkmCompareController::class, 'compare'])
+        ->name('umkm.compare');
 
 });
 
