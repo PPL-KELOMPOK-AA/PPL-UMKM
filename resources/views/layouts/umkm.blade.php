@@ -598,6 +598,12 @@
                 <span>Inovasi Saya</span>
             </a>
 
+            <a href="{{ route('umkm.regulasi.index') }}"
+               class="sidebar-link {{ request()->routeIs('umkm.regulasi.*') ? 'active' : '' }}">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Regulasi Usaha</span>
+            </a>
+
             <a href="#riwayat"
                class="sidebar-link">
                 <i class="bi bi-clock-history"></i>

@@ -767,6 +767,12 @@
                 <span>Penawaran Saya</span>
             </a>
 
+            <a href="{{ route('investor.regulasi.index') }}"
+               class="sidebar-link {{ request()->routeIs('investor.regulasi.*') ? 'active' : '' }}">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Regulasi Investasi</span>
+            </a>
+
             <a href="#investasi"
                class="sidebar-link {{ request()->routeIs('investor.investasi') ? 'active' : '' }}">
                 <i class="bi bi-graph-up-arrow"></i>
