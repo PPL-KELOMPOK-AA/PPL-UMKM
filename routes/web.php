@@ -1,6 +1,8 @@
-
 <?php
 
+use App\Http\Controllers\Pemerintah\RegulasiController;
+use App\Http\Controllers\Umkm\RegulasiController as UmkmRegulasiController;
+use App\Http\Controllers\Investor\RegulasiController as InvestorRegulasiController;
 use App\Http\Controllers\Auth\InvestorAuthController;
 use App\Http\Controllers\Auth\PemerintahAuthController;
 use App\Http\Controllers\Auth\UmkmAuthController;
@@ -78,7 +80,7 @@ Route::get('/umkm/dashboard', function () {
         ->where('id_UMKM', session('auth_id'))
         ->first();
 
-    if (! $umkm) {
+    if (!$umkm) {
         return redirect()->route('login.pilih');
     }
 
@@ -94,7 +96,7 @@ Route::get('/investor/dashboard', function () {
         ->where('id_investor', session('auth_id'))
         ->first();
 
-    if (! $investor) {
+    if (!$investor) {
         return redirect()->route('login.pilih');
     }
 
@@ -134,18 +136,18 @@ Route::prefix('umkm')->name('umkm.')->group(function () {
 
     Route::get('/inovasi/create', [InovasiController::class, 'create'])
         ->name('inovasi.create');
-    
+
     Route::post('/inovasi', [InovasiController::class, 'store'])
-    ->name('inovasi.store');
+        ->name('inovasi.store');
 
     Route::get('/inovasi/{id}/edit', [InovasiController::class, 'edit'])
-    ->name('inovasi.edit');
+        ->name('inovasi.edit');
 
     Route::put('/inovasi/{id}', [InovasiController::class, 'update'])
-    ->name('inovasi.update');
+        ->name('inovasi.update');
 
     Route::delete('/inovasi/{id}', [InovasiController::class, 'destroy'])
-    ->name('inovasi.destroy');
+        ->name('inovasi.destroy');
 
 });
 
@@ -162,23 +164,19 @@ Route::prefix('umkm')->name('umkm.')->group(function () {
 
     Route::post('/proposal/ajukan', [UmkmProposalController::class, 'ajukanProposal'])
         ->name('proposal.ajukan');
+
     Route::get('/penawaran/{id}/pilih', [UmkmPenawaranController::class, 'pilih'])
         ->name('penawaran.pilih');
 
     Route::post('/penawaran/{id}/pilih', [UmkmPenawaranController::class, 'store'])
         ->name('penawaran.store');
 
-});
-
-// ========================================== MENILAI DAN MEMBANDINGKAN UMKM ==========================================
-
-Route::prefix('investor')->name('investor.')->group(function () {
-
-    Route::get('/umkm-compare', [UmkmCompareController::class, 'index'])
-        ->name('umkm.compare.index');
-
-    Route::post('/umkm-compare', [UmkmCompareController::class, 'compare'])
-        ->name('umkm.compare');
+    // Regulasi UMKM (Read-Only)
+    Route::get('/regulasi', [UmkmRegulasiController::class, 'index'])
+        ->name('regulasi.index');
+    Route::get('/regulasi/{id}', [UmkmRegulasiController::class, 'show'])
+        ->whereNumber('id')
+        ->name('regulasi.show');
 
 });
 
@@ -210,6 +208,7 @@ Route::prefix('investor')->name('investor.')->group(function () {
 
     Route::post('/proposal/ajukan', [InvestorProposalController::class, 'ajukanProposal'])
         ->name('proposal.ajukan');
+
     Route::get('/proposal/{id}/penawaran', [InvestorPenawaranController::class, 'create'])
         ->name('penawaran.create');
 
@@ -218,9 +217,16 @@ Route::prefix('investor')->name('investor.')->group(function () {
 
     Route::get('/penawaran', [InvestorPenawaranController::class, 'index'])
         ->name('penawaran.index');
+
+    // Regulasi Investor (Read-Only)
+    Route::get('/regulasi', [InvestorRegulasiController::class, 'index'])
+        ->name('regulasi.index');
+    Route::get('/regulasi/{id}', [InvestorRegulasiController::class, 'show'])
+        ->whereNumber('id')
+        ->name('regulasi.show');
 });
 
-// ========================================== VERIFIKASI INVESTOR ==========================================
+// ========================================== PEMERINTAH (VERIFIKASI & REGULASI) ==========================================
 
 Route::prefix('pemerintah')->name('pemerintah.')->middleware('pemerintah')->group(function () {
 
@@ -240,4 +246,7 @@ Route::prefix('pemerintah')->name('pemerintah.')->middleware('pemerintah')->grou
         ->name('umkm.show');
     Route::put('/verifikasi/umkm/{id}', [VerifikasiUmkmController::class, 'updateStatus'])
         ->name('umkm.update');
+
+    // Kelola Regulasi (FR-15 / SCRUM-21)
+    Route::resource('regulasi', RegulasiController::class);
 });
