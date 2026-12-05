@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Investor;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Proposal;
+use App\Models\Umkm;
 use Illuminate\Support\Facades\DB;
 
 class ProposalController extends Controller
@@ -17,11 +18,13 @@ class ProposalController extends Controller
 
         //proposal + data UMKM pling murah
         $query = Proposal::join('umkms', 'proposals.id_UMKM', '=', 'umkms.id_UMKM')
+            ->where('umkms.status_verifikasi', Umkm::STATUS_TERVERIFIKASI)
             ->select('proposals.*', 'umkms.nama_usaha', 'umkms.bidang_usaha');
 
         $query->orderBy('proposals.dana_dibutuhkan', 'asc');
 
         $bidangList = Proposal::join('umkms', 'proposals.id_UMKM', '=', 'umkms.id_UMKM')
+            ->where('umkms.status_verifikasi', Umkm::STATUS_TERVERIFIKASI)
             ->distinct()
             ->pluck('umkms.bidang_usaha');
 
@@ -59,6 +62,7 @@ class ProposalController extends Controller
         $proposal = Proposal::join('umkms', 'proposals.id_UMKM', '=', 'umkms.id_UMKM')
             ->select('proposals.*', 'umkms.nama_usaha', 'umkms.bidang_usaha', 'umkms.alamat')
             ->where('proposals.id_proposal', $id)
+            ->where('umkms.status_verifikasi', Umkm::STATUS_TERVERIFIKASI)
             ->firstOrFail();
 
         $sudahDiajukan = DB::table('penawaran_pendanaans')

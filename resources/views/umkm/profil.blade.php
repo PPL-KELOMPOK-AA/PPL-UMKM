@@ -10,6 +10,13 @@
     <p>Kelola informasi akun dan identitas usaha kamu.</p>
 </div>
 
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 12px;">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
 <div class="dashboard-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -54,9 +61,24 @@
         <div class="col-md-6 mb-3">
             <label class="text-muted">Status Verifikasi</label>
             <p class="fw-semibold">
-                {{ $umkm->status_verifikasi }}
+                @if($umkm->status_verifikasi === 'Terverifikasi')
+                    <span class="badge bg-success">Terverifikasi</span>
+                @elseif($umkm->status_verifikasi === 'Ditolak')
+                    <span class="badge bg-danger">Ditolak</span>
+                @else
+                    <span class="badge bg-warning text-dark">Menunggu Verifikasi</span>
+                @endif
             </p>
         </div>
+
+        @if($umkm->status_verifikasi === 'Ditolak' && !empty($umkm->catatan_verifikasi))
+            <div class="col-md-12 mb-3">
+                <div class="alert alert-danger mb-0" style="border-radius: 12px;">
+                    <strong>Alasan penolakan:</strong> {{ $umkm->catatan_verifikasi }}
+                    <div class="small mt-1">Perbaiki data di <a href="{{ route('umkm.profil.edit') }}">Edit Profil</a> untuk mengajukan ulang verifikasi.</div>
+                </div>
+            </div>
+        @endif
     </div>
 </div>
 

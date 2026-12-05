@@ -24,6 +24,66 @@ class PenawaranPendanaan extends Model
         'tanggal_penawaran' => 'date',
     ];
 
+    // ---- Tahapan kolaborasi (SCRUM-18: dipantau Pemerintah lewat dashboard) ----
+    public const STATUS_MENUNGGU            = 'menunggu';             // investor sudah menawar, UMKM belum memilih
+    public const STATUS_DIPILIH_UMKM        = 'dipilih_umkm';
+    public const STATUS_MENUNGGU_PEMERINTAH = 'menunggu_pemerintah';  // UMKM memilih, menunggu tinjauan pemerintah
+    public const STATUS_DISETUJUI           = 'disetujui_pemerintah'; // kolaborasi berjalan
+    public const STATUS_TIDAK_DIPILIH       = 'tidak_dipilih';
+
+    /** Status yang sudah dihitung sebagai "kolaborasi" (UMKM sudah memilih investor). */
+    public const STATUS_KOLABORASI = [
+        self::STATUS_DIPILIH_UMKM,
+        self::STATUS_MENUNGGU_PEMERINTAH,
+        self::STATUS_DISETUJUI,
+    ];
+
+    /** Label & warna badge per status. */
+    public static function statusMeta(): array
+    {
+        return [
+            self::STATUS_MENUNGGU            => ['label' => 'Menunggu Dipilih UMKM',       'badge' => 'muted'],
+            self::STATUS_DIPILIH_UMKM        => ['label' => 'Dipilih UMKM',                'badge' => 'info'],
+            self::STATUS_MENUNGGU_PEMERINTAH => ['label' => 'Menunggu Tinjauan Pemerintah', 'badge' => 'pending'],
+            self::STATUS_DISETUJUI           => ['label' => 'Berjalan (Disetujui)',        'badge' => ''],
+            self::STATUS_TIDAK_DIPILIH       => ['label' => 'Tidak Dipilih',               'badge' => 'muted'],
+        ];
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::statusMeta()[$this->status]['label']
+            ?? ucfirst(str_replace('_', ' ', (string) $this->status));
+    }
+
+    public function getStatusBadgeAttribute(): string
+    {
+        return self::statusMeta()[$this->status]['badge'] ?? 'muted';
+    }
+
+    /**
+     * Jumlah penawaran dan total dana per status, dalam satu query.
+     * Hasil: ['status' => ['jumlah' => int, 'dana' => float]]; status tanpa data bernilai 0.
+     */
+    public static function ringkasanPerStatus(): array
+    {
+        $rows = static::query()
+            ->selectRaw('status, COUNT(*) as jumlah, COALESCE(SUM(jumlah_dana), 0) as dana')
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
+
+        $hasil = [];
+        foreach (array_keys(self::statusMeta()) as $status) {
+            $hasil[$status] = [
+                'jumlah' => (int) ($rows[$status]->jumlah ?? 0),
+                'dana'   => (float) ($rows[$status]->dana ?? 0),
+            ];
+        }
+
+        return $hasil;
+    }
+
     public function proposal(): BelongsTo
     {
         return $this->belongsTo(Proposal::class, 'id_proposal', 'id_proposal');

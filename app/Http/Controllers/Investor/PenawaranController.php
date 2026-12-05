@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Investor;
 use App\Http\Controllers\Controller;
 use App\Models\PenawaranPendanaan;
 use App\Models\Proposal;
+use App\Models\Umkm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +21,7 @@ public function create($id)
         ->join('umkms', 'umkms.id_UMKM', '=', 'proposals.id_UMKM')
         ->select('proposals.*', 'umkms.nama_usaha', 'umkms.bidang_usaha')
         ->where('proposals.id_proposal', $id)
+        ->where('umkms.status_verifikasi', Umkm::STATUS_TERVERIFIKASI)
         ->first();
 
     abort_if(!$proposal, 404);
@@ -51,7 +53,8 @@ public function store(Request $request, $id)
         return redirect()->route('login.pilih');
     }
 
-    $proposal = Proposal::findOrFail($id);
+    $proposal = Proposal::whereHas('umkm', fn ($q) => $q->terverifikasi())
+        ->findOrFail($id);
 
     $danaInvestor = DB::table('investors')
         ->where('id_investor', session('auth_id'))

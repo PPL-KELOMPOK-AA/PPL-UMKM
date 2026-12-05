@@ -20,10 +20,39 @@ class Umkm extends Authenticatable
     protected $fillable = [
         'username', 'password', 'nama_usaha', 'NIB',
         'bidang_usaha', 'alamat', 'status_verifikasi',
+        'catatan_verifikasi', 'tanggal_verifikasi', 'diverifikasi_oleh',
     ];
 
     protected $hidden = ['password'];
-    protected $casts = ['password' => 'hashed'];
+    protected $casts = [
+        'password' => 'hashed',
+        'tanggal_verifikasi' => 'datetime',
+    ];
+
+    /** Hanya UMKM yang sudah disetujui pemerintah. */
+    public function scopeTerverifikasi($query)
+    {
+        return $query->where('status_verifikasi', self::STATUS_TERVERIFIKASI);
+    }
+
+    public function isTerverifikasi(): bool
+    {
+        return $this->status_verifikasi === self::STATUS_TERVERIFIKASI;
+    }
+
+    /** NIB resmi (OSS RBA) terdiri dari 13 digit angka. */
+    public function nibFormatValid(): bool
+    {
+        return (bool) preg_match('/^\d{13}$/', (string) $this->NIB);
+    }
+
+    /** Jumlah UMKM lain yang memakai NIB yang sama (indikasi data ganda). */
+    public function jumlahNibKembar(): int
+    {
+        return static::where('NIB', $this->NIB)
+            ->where('id_UMKM', '!=', $this->id_UMKM)
+            ->count();
+    }
 
     public function proposals()
     {

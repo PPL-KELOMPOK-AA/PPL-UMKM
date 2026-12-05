@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'pemerintah' => \App\Http\Middleware\EnsurePemerintah::class,
+            'umkm.verified' => \App\Http\Middleware\EnsureUmkmTerverifikasi::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

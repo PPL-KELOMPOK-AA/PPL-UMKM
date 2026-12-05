@@ -11,20 +11,33 @@ class VerifikasiUmkmController extends Controller
 {
     /**
      * Daftar UMKM beserta ringkasan status verifikasi (FR-13).
+     * Bisa difilter lewat ?status=menunggu|terverifikasi|ditolak
      */
-    public function index()
+    public function index(Request $request)
     {
-        $umkms = Umkm::withCount('proposals')
+        $semua = Umkm::withCount('proposals')
             ->orderBy('id_UMKM', 'desc')
             ->get();
 
-        $totalUmkm = $umkms->count();
-        $terverifikasiCount = $umkms->where('status_verifikasi', Umkm::STATUS_TERVERIFIKASI)->count();
-        $ditolakCount = $umkms->where('status_verifikasi', Umkm::STATUS_DITOLAK)->count();
+        $totalUmkm = $semua->count();
+        $terverifikasiCount = $semua->where('status_verifikasi', Umkm::STATUS_TERVERIFIKASI)->count();
+        $ditolakCount = $semua->where('status_verifikasi', Umkm::STATUS_DITOLAK)->count();
         $menungguCount = $totalUmkm - $terverifikasiCount - $ditolakCount;
+
+        $filter = $request->query('status');
+        $umkms = (match ($filter) {
+            'terverifikasi' => $semua->where('status_verifikasi', Umkm::STATUS_TERVERIFIKASI),
+            'ditolak'       => $semua->where('status_verifikasi', Umkm::STATUS_DITOLAK),
+            'menunggu'      => $semua->reject(fn ($u) => in_array($u->status_verifikasi, [
+                Umkm::STATUS_TERVERIFIKASI,
+                Umkm::STATUS_DITOLAK,
+            ])),
+            default         => $semua,
+        })->values();
 
         return view('pemerintah.verifikasi.umkm_index', compact(
             'umkms',
+            'filter',
             'totalUmkm',
             'menungguCount',
             'terverifikasiCount',
@@ -39,11 +52,16 @@ class VerifikasiUmkmController extends Controller
     {
         $umkm = Umkm::withCount('proposals')->findOrFail($id);
 
-        return view('pemerintah.verifikasi.umkm_show', compact('umkm'));
+        // Bantuan pemeriksaan legalitas bagi petugas pemerintah
+        $nibFormatValid = $umkm->nibFormatValid();
+        $nibKembar = $umkm->jumlahNibKembar();
+
+        return view('pemerintah.verifikasi.umkm_show', compact('umkm', 'nibFormatValid', 'nibKembar'));
     }
 
     /**
      * Setujui / tolak / kembalikan status verifikasi UMKM.
+     * Penolakan wajib disertai alasan agar UMKM tahu apa yang harus diperbaiki.
      */
     public function updateStatus(Request $request, $id)
     {
@@ -56,13 +74,27 @@ class VerifikasiUmkmController extends Controller
                     Umkm::STATUS_MENUNGGU,
                 ]),
             ],
+            'catatan_verifikasi' => [
+                Rule::requiredIf($request->status_verifikasi === Umkm::STATUS_DITOLAK),
+                'nullable',
+                'string',
+                'max:500',
+            ],
+        ], [
+            'catatan_verifikasi.required' => 'Alasan penolakan wajib diisi agar UMKM dapat memperbaiki datanya.',
         ]);
 
         $umkm = Umkm::findOrFail($id);
-        $umkm->status_verifikasi = $request->status_verifikasi;
+        $status = $request->status_verifikasi;
+
+        $umkm->status_verifikasi = $status;
+        $umkm->catatan_verifikasi = $status === Umkm::STATUS_DITOLAK ? $request->catatan_verifikasi : null;
+        // Jejak audit hanya relevan bila ada keputusan final
+        $umkm->tanggal_verifikasi = $status === Umkm::STATUS_MENUNGGU ? null : now();
+        $umkm->diverifikasi_oleh = $status === Umkm::STATUS_MENUNGGU ? null : session('auth_username');
         $umkm->save();
 
-        $pesan = match ($request->status_verifikasi) {
+        $pesan = match ($status) {
             Umkm::STATUS_TERVERIFIKASI => 'Profil UMKM "' . $umkm->nama_usaha . '" berhasil disetujui (Terverifikasi).',
             Umkm::STATUS_DITOLAK => 'Profil UMKM "' . $umkm->nama_usaha . '" telah ditolak.',
             default => 'Status verifikasi UMKM "' . $umkm->nama_usaha . '" dikembalikan ke Menunggu Verifikasi.',

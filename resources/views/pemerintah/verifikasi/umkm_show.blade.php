@@ -64,7 +64,22 @@
                     </tr>
                     <tr class="border-bottom">
                         <td class="text-muted py-3">NIB (Legalitas)</td>
-                        <td class="fw-semibold py-3">{{ $umkm->NIB ?? '-' }}</td>
+                        <td class="fw-semibold py-3">
+                            {{ $umkm->NIB ?? '-' }}
+                            <div class="mt-2 d-flex flex-column gap-1" style="font-size: 12px; font-weight: 500;">
+                                @if($nibFormatValid)
+                                    <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Format NIB valid (13 digit)</span>
+                                @else
+                                    <span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>Format NIB tidak valid (seharusnya 13 digit angka)</span>
+                                @endif
+
+                                @if($nibKembar > 0)
+                                    <span class="text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>NIB yang sama dipakai {{ $nibKembar }} UMKM lain</span>
+                                @else
+                                    <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>NIB tidak dipakai UMKM lain</span>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
                     <tr class="border-bottom">
                         <td class="text-muted py-3">Bidang Usaha</td>
@@ -89,6 +104,21 @@
                             {{ $umkm->created_at ? $umkm->created_at->format('d M Y, H:i') : '-' }}
                         </td>
                     </tr>
+                    @if($umkm->tanggal_verifikasi)
+                        <tr class="border-top">
+                            <td class="text-muted py-3">Keputusan Terakhir</td>
+                            <td class="py-3 text-muted">
+                                {{ $umkm->tanggal_verifikasi->format('d M Y, H:i') }}
+                                oleh <strong class="text-dark">{{ $umkm->diverifikasi_oleh ?? '-' }}</strong>
+                            </td>
+                        </tr>
+                    @endif
+                    @if($umkm->status_verifikasi === 'Ditolak' && $umkm->catatan_verifikasi)
+                        <tr class="border-top">
+                            <td class="text-muted py-3">Alasan Penolakan</td>
+                            <td class="py-3 text-danger">{{ $umkm->catatan_verifikasi }}</td>
+                        </tr>
+                    @endif
                 </tbody>
             </table>
         </div>
@@ -120,6 +150,20 @@
                     </select>
                 </div>
 
+                <div class="mb-4" id="catatan-wrapper" style="display: none;">
+                    <label class="form-label fw-semibold" for="catatan_verifikasi">
+                        Alasan Penolakan <span class="text-danger">*</span>
+                    </label>
+                    <textarea class="form-control @error('catatan_verifikasi') is-invalid @enderror"
+                              name="catatan_verifikasi" id="catatan_verifikasi" rows="3" maxlength="500"
+                              placeholder="Contoh: NIB tidak ditemukan di OSS / data alamat tidak sesuai."
+                              style="border-radius: 10px; font-size: 14px;">{{ old('catatan_verifikasi', $umkm->catatan_verifikasi) }}</textarea>
+                    @error('catatan_verifikasi')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    <div class="form-text">Alasan ini akan ditampilkan kepada pemilik UMKM.</div>
+                </div>
+
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn btn-primary py-2 fw-semibold" style="background: var(--navy); border-color: var(--navy); border-radius: 10px;">
                         <i class="bi bi-check-lg me-1"></i> Simpan Keputusan Verifikasi
@@ -130,5 +174,22 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    (function () {
+        const select = document.getElementById('status_verifikasi');
+        const wrapper = document.getElementById('catatan-wrapper');
+        const textarea = document.getElementById('catatan_verifikasi');
+        function toggle() {
+            const tolak = select.value === 'Ditolak';
+            wrapper.style.display = tolak ? 'block' : 'none';
+            textarea.required = tolak;
+        }
+        select.addEventListener('change', toggle);
+        toggle();
+    })();
+</script>
+@endpush
 
 @endsection

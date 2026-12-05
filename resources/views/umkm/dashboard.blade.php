@@ -10,24 +10,55 @@
     <p>Kelola inovasi usahamu, pantau penawaran investor, dan kembangkan peluang kerja sama.</p>
 </div>
 
-<div class="profile-alert">
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
+@php
+    $statusUmkm = $umkm->status_verifikasi ?? 'Menunggu Verifikasi';
+    $ditolak = $statusUmkm === 'Ditolak';
+    $terverifikasi = $statusUmkm === 'Terverifikasi';
+@endphp
+
+<div class="profile-alert"
+     @if($ditolak) style="background:#fdeaea;border-color:#f5c6c3;" @elseif($terverifikasi) style="background:#e8f6ed;border-color:#c4e6cf;" @endif>
     <div class="profile-alert-content">
-        <div class="alert-icon">
-            <i class="bi bi-shield-check"></i>
+        <div class="alert-icon" @if($ditolak) style="color:#b3261e;" @elseif($terverifikasi) style="color:#328253;" @endif>
+            <i class="bi {{ $ditolak ? 'bi-shield-x' : ($terverifikasi ? 'bi-shield-check' : 'bi-hourglass-split') }}"></i>
         </div>
 
         <div>
             <h3>Status Akun</h3>
             <p>
-                Status akun usahamu saat ini:
-                <strong>{{ $umkm->status_verifikasi ?? 'Menunggu Verifikasi' }}</strong>.
-                Silakan pantau status verifikasi akunmu secara berkala.
+                Status akun usahamu saat ini: <strong>{{ $statusUmkm }}</strong>.
+                @if($terverifikasi)
+                    Usahamu sudah terverifikasi pemerintah dan dapat mengajukan proposal pendanaan.
+                @elseif($ditolak)
+                    Verifikasi ditolak. Perbaiki data profil/NIB lalu simpan untuk mengajukan ulang.
+                @else
+                    Pemerintah sedang meninjau profil dan legalitas (NIB) usahamu. Proposal pendanaan baru dapat diajukan setelah terverifikasi.
+                @endif
             </p>
+            @if($ditolak && !empty($umkm->catatan_verifikasi))
+                <p class="mt-2" style="color:#b3261e;font-weight:600;">
+                    Alasan penolakan: {{ $umkm->catatan_verifikasi }}
+                </p>
+            @endif
         </div>
     </div>
 
-    <a href="{{ route('umkm.profil') }}" class="btn-dashboard">
-        Lihat Akun Saya <i class="bi bi-arrow-right"></i>
+    <a href="{{ $ditolak ? route('umkm.profil.edit') : route('umkm.profil') }}" class="btn-dashboard">
+        {{ $ditolak ? 'Perbaiki Profil' : 'Lihat Akun Saya' }} <i class="bi bi-arrow-right"></i>
     </a>
 </div>
 

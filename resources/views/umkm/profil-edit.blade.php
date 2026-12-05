@@ -22,6 +22,19 @@
         </div>
     @endif
 
+    @if($umkm->status_verifikasi === 'Ditolak')
+        <div class="alert alert-warning">
+            Verifikasi sebelumnya <strong>ditolak</strong>.
+            @if(!empty($umkm->catatan_verifikasi)) Alasan: {{ $umkm->catatan_verifikasi }}. @endif
+            Menyimpan perubahan akan mengajukan ulang profilmu untuk diverifikasi.
+        </div>
+    @elseif($umkm->status_verifikasi === 'Terverifikasi')
+        <div class="alert alert-info">
+            Mengubah nama usaha, NIB, bidang usaha, atau alamat akan mengembalikan status ke
+            <strong>Menunggu Verifikasi</strong> dan perlu ditinjau ulang pemerintah.
+        </div>
+    @endif
+
     <form action="{{ route('umkm.profil.update') }}" method="POST">
         @csrf
         @method('PUT')
@@ -46,6 +59,8 @@
             <label class="form-label">Nomor Induk Berusaha (NIB)</label>
             <input type="text" name="NIB"
                 class="form-control"
+                inputmode="numeric" maxlength="13" pattern="\d{13}"
+                title="NIB terdiri dari 13 digit angka"
                 value="{{ old('NIB', $umkm->NIB) }}"
                 required>
         </div>

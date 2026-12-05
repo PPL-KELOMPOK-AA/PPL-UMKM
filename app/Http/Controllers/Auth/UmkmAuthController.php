@@ -72,9 +72,12 @@ class UmkmAuthController extends Controller
                 'confirmed',
             ],
             'nama_usaha' => ['required', 'string', 'max:255'],
-            'NIB' => ['required', 'string', 'max:255'],
+            'NIB' => ['required', 'digits:13', 'unique:umkms,NIB'],
             'bidang_usaha' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string', 'max:255'],
+        ], [
+            'NIB.digits' => 'NIB harus terdiri dari 13 digit angka.',
+            'NIB.unique' => 'NIB ini sudah terdaftar pada UMKM lain.',
         ]);
 
         DB::table('umkms')->insert([

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Umkm;
 
 use App\Http\Controllers\Controller;
+use App\Models\Umkm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -70,24 +71,52 @@ class ProfilController extends Controller
                     ->ignore($umkm->id_UMKM, 'id_UMKM'),
             ],
             'nama_usaha' => 'required|string|max:255',
-            'NIB' => 'required|string|max:255',
+            'NIB' => [
+                'required',
+                'digits:13',
+                Rule::unique('umkms', 'NIB')->ignore($umkm->id_UMKM, 'id_UMKM'),
+            ],
             'bidang_usaha' => 'required|string|max:255',
             'alamat' => 'required|string|max:255',
+        ], [
+            'NIB.digits' => 'NIB harus terdiri dari 13 digit angka.',
+            'NIB.unique' => 'NIB ini sudah terdaftar pada UMKM lain.',
         ]);
+
+        $data = [
+            'username' => $validated['username'],
+            'nama_usaha' => $validated['nama_usaha'],
+            'NIB' => $validated['NIB'],
+            'bidang_usaha' => $validated['bidang_usaha'],
+            'alamat' => $validated['alamat'],
+            'updated_at' => now(),
+        ];
+
+        // PKS-18: data legalitas berubah (atau UMKM yang ditolak memperbaiki datanya)
+        // => status kembali "Menunggu Verifikasi" agar ditinjau ulang oleh pemerintah.
+        $dataLegalitasBerubah = $umkm->nama_usaha !== $validated['nama_usaha']
+            || $umkm->NIB !== $validated['NIB']
+            || $umkm->bidang_usaha !== $validated['bidang_usaha']
+            || $umkm->alamat !== $validated['alamat'];
+
+        $diajukanUlang = $umkm->status_verifikasi !== Umkm::STATUS_MENUNGGU
+            && ($umkm->status_verifikasi === Umkm::STATUS_DITOLAK || $dataLegalitasBerubah);
+
+        if ($diajukanUlang) {
+            $data['status_verifikasi'] = Umkm::STATUS_MENUNGGU;
+            $data['catatan_verifikasi'] = null;
+            $data['tanggal_verifikasi'] = null;
+            $data['diverifikasi_oleh'] = null;
+        }
 
         DB::table('umkms')
             ->where('id_UMKM', $umkm->id_UMKM)
-            ->update([
-                'username' => $validated['username'],
-                'nama_usaha' => $validated['nama_usaha'],
-                'NIB' => $validated['NIB'],
-                'bidang_usaha' => $validated['bidang_usaha'],
-                'alamat' => $validated['alamat'],
-                'updated_at' => now(),
-            ]);
+            ->update($data);
 
         return redirect()
             ->route('umkm.profil')
-            ->with('success', 'Profil berhasil diperbarui!');
+            ->with('success', $diajukanUlang
+                ? 'Profil diperbarui dan diajukan ulang untuk verifikasi pemerintah.'
+                : 'Profil berhasil diperbarui!');
     }
 }

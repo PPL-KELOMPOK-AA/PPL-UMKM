@@ -14,6 +14,8 @@ use App\Http\Controllers\Umkm\PenawaranController as UmkmPenawaranController;
 use App\Http\Controllers\Investor\ProposalController as InvestorProposalController;
 use App\Http\Controllers\Pemerintah\VerifikasiController;
 use App\Http\Controllers\Pemerintah\VerifikasiUmkmController;
+use App\Http\Controllers\Pemerintah\DashboardController as PemerintahDashboardController;
+use App\Http\Controllers\Pemerintah\KolaborasiController as PemerintahKolaborasiController;
 use App\Http\Controllers\Umkm\ProfilController as UmkmProfilController;
 use App\Http\Controllers\Umkm\ProposalController as UmkmProposalController;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +105,7 @@ Route::get('/investor/dashboard', function () {
     return view('investor.dashboard', compact('investor'));
 })->name('investor.dashboard');
 
-Route::view('/pemerintah/dashboard', 'pemerintah.dashboard')
+Route::get('/pemerintah/dashboard', [PemerintahDashboardController::class, 'index'])
     ->middleware('pemerintah')
     ->name('pemerintah.dashboard');
 
@@ -157,7 +159,8 @@ Route::prefix('umkm')->name('umkm.')->group(function () {
 
 // ========================================== PROPOSAL UMKM ==========================================
 
-Route::prefix('umkm')->name('umkm.')->group(function () {
+// PKS-18: hanya UMKM yang sudah terverifikasi pemerintah yang boleh mengajukan proposal
+Route::prefix('umkm')->name('umkm.')->middleware('umkm.verified')->group(function () {
 
     Route::get('/proposal/create', [UmkmProposalController::class, 'create'])
         ->name('proposal.create');
@@ -246,6 +249,10 @@ Route::prefix('pemerintah')->name('pemerintah.')->middleware('pemerintah')->grou
         ->name('umkm.show');
     Route::put('/verifikasi/umkm/{id}', [VerifikasiUmkmController::class, 'updateStatus'])
         ->name('umkm.update');
+
+    // Pantau Kolaborasi (SCRUM-18)
+    Route::get('/kolaborasi', [PemerintahKolaborasiController::class, 'index'])
+        ->name('kolaborasi.index');
 
     // Kelola Regulasi (FR-15 / SCRUM-21)
     Route::resource('regulasi', RegulasiController::class);

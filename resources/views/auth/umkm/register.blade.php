@@ -316,7 +316,9 @@
                         name="NIB"
                         value="{{ old('NIB') }}"
                         class="form-control @error('NIB') is-invalid @enderror"
-                        placeholder="Masukkan nomor NIB"
+                        placeholder="13 digit nomor NIB"
+                        inputmode="numeric"
+                        maxlength="13"
                         required
                     >
                     @error('NIB')

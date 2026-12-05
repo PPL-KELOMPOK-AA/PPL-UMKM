@@ -97,6 +97,25 @@
         </div>
     </div>
 
+    {{-- FILTER STATUS --}}
+    <div class="d-flex flex-wrap gap-2 px-4 pb-3">
+        @php
+            $tabs = [
+                ''              => ['Semua', $totalUmkm],
+                'menunggu'      => ['Menunggu', $menungguCount],
+                'terverifikasi' => ['Terverifikasi', $terverifikasiCount],
+                'ditolak'       => ['Ditolak', $ditolakCount],
+            ];
+        @endphp
+        @foreach($tabs as $key => [$label, $jumlah])
+            <a href="{{ route('pemerintah.umkm.index', $key ? ['status' => $key] : []) }}"
+               class="btn btn-sm {{ ($filter ?? '') === $key ? 'btn-dark' : 'btn-outline-secondary' }}"
+               style="border-radius: 999px; font-size: 12px;">
+                {{ $label }} ({{ $jumlah }})
+            </a>
+        @endforeach
+    </div>
+
     <div class="table-responsive">
         <table class="dashboard-table">
             <thead>

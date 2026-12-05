@@ -35,7 +35,7 @@ class ProposalController extends Controller
         $filePath = $request->file('file_proposal')->store('proposals', 'public');
 
         Proposal::create([
-            'id_UMKM'           => session('auth_id') ?? 1,
+            'id_UMKM'           => session('auth_id'),
             'judul'             => $request->judul,
             'deskripsi_inovasi' => $request->deskripsi_inovasi,
             'dana_dibutuhkan'   => $request->dana_dibutuhkan,

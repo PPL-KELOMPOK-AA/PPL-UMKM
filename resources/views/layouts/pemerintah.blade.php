@@ -507,6 +507,16 @@
             color: #a8751b;
         }
 
+        .status-badge.info {
+            background: #e6f0fc;
+            color: #1f5fae;
+        }
+
+        .status-badge.muted {
+            background: #eef1f5;
+            color: #5f6e82;
+        }
+
         .status-badge.rejected {
             background: #fde8e8;
             color: #bc2c2c;
@@ -711,7 +721,8 @@
         <span>Data Inovasi</span>
     </a>
 
-    <a href="#kolaborasi" class="sidebar-link">
+    <a href="{{ route('pemerintah.kolaborasi.index') }}"
+       class="sidebar-link {{ request()->routeIs('pemerintah.kolaborasi.*') ? 'active' : '' }}">
         <i class="bi bi-people"></i>
         <span>Kolaborasi</span>
     </a>
@@ -795,5 +806,6 @@
             });
         });
     </script>
+    @stack('scripts')
 </body>
 </html>
