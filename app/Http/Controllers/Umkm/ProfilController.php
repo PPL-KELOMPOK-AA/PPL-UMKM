@@ -71,10 +71,16 @@ class ProfilController extends Controller
                     ->ignore($umkm->id_UMKM, 'id_UMKM'),
             ],
             'nama_usaha' => 'required|string|max:255',
+            // Format 13 digit hanya dicek bila NIB diubah: data lama (mis. NIB 9 digit)
+            // tidak boleh membuat UMKM gagal menyimpan profil bila NIB-nya tidak disentuh.
             'NIB' => [
                 'required',
-                'digits:13',
-                Rule::unique('umkms', 'NIB')->ignore($umkm->id_UMKM, 'id_UMKM'),
+                'string',
+                'max:255',
+                Rule::when($request->input('NIB') !== $umkm->NIB, [
+                    'digits:13',
+                    Rule::unique('umkms', 'NIB')->ignore($umkm->id_UMKM, 'id_UMKM'),
+                ]),
             ],
             'bidang_usaha' => 'required|string|max:255',
             'alamat' => 'required|string|max:255',

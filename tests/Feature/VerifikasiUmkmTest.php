@@ -260,6 +260,28 @@ class VerifikasiUmkmTest extends TestCase
         $this->assertSame(Umkm::STATUS_MENUNGGU, $umkm->fresh()->status_verifikasi);
     }
 
+    public function test_nib_lama_bukan_13_digit_tetap_bisa_disimpan_selama_tidak_diubah(): void
+    {
+        // Data asli: ada UMKM terverifikasi dengan NIB lama 9 digit
+        $umkm = $this->buatUmkm(['NIB' => '123456777', 'status_verifikasi' => Umkm::STATUS_TERVERIFIKASI]);
+        $data = [
+            'username' => $umkm->username, 'nama_usaha' => $umkm->nama_usaha, 'NIB' => '123456777',
+            'bidang_usaha' => $umkm->bidang_usaha, 'alamat' => $umkm->alamat,
+        ];
+
+        // NIB tidak disentuh -> boleh simpan, status tidak berubah
+        $this->sebagaiUmkm($umkm)->put(route('umkm.profil.update'), array_merge($data, ['username' => 'ganti_user']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(Umkm::STATUS_TERVERIFIKASI, $umkm->fresh()->status_verifikasi);
+
+        // NIB diubah ke format salah -> ditolak; ke 13 digit -> diterima & verifikasi ulang
+        $this->sebagaiUmkm($umkm)->put(route('umkm.profil.update'), array_merge($data, ['username' => 'ganti_user', 'NIB' => '12345']))
+            ->assertSessionHasErrors('NIB');
+        $this->sebagaiUmkm($umkm)->put(route('umkm.profil.update'), array_merge($data, ['username' => 'ganti_user', 'NIB' => '1234567890123']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(Umkm::STATUS_MENUNGGU, $umkm->fresh()->status_verifikasi);
+    }
+
     public function test_nib_harus_13_digit_dan_unik(): void
     {
         $ada = $this->buatUmkm(['NIB' => '1111111111111']);
