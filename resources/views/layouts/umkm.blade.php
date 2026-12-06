@@ -588,12 +588,12 @@
             </a>
 
             <a href="{{ route('umkm.proposal.create') }}"
-            class="sidebar-link {{ request()->routeIs('umkm.proposal.*') ? 'active' : '' }}">
+               class="sidebar-link {{ request()->routeIs('umkm.proposal.*') ? 'active' : '' }}">
                 <i class="bi bi-file-earmark-plus"></i>
                 <span>Ajukan Proposal</span>
             </a>
             <a href="{{ route('umkm.inovasi.index') }}"
-                class="sidebar-link {{ request()->routeIs('umkm.inovasi.*') ? 'active' : '' }}">
+               class="sidebar-link {{ request()->routeIs('umkm.inovasi.*') ? 'active' : '' }}">
                 <i class="bi bi-lightbulb"></i>
                 <span>Inovasi Saya</span>
             </a>
@@ -602,6 +602,12 @@
                class="sidebar-link {{ request()->routeIs('umkm.regulasi.*') ? 'active' : '' }}">
                 <i class="bi bi-file-earmark-text"></i>
                 <span>Regulasi Usaha</span>
+            </a>
+
+            <a href="{{ route('umkm.infografis.index') }}"
+               class="sidebar-link {{ request()->routeIs('umkm.infografis.*') ? 'active' : '' }}">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Infografis Progres</span>
             </a>
 
             <a href="#riwayat"

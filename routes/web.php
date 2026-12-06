@@ -11,6 +11,7 @@ use App\Http\Controllers\Investor\ProfilController;
 use App\Http\Controllers\Investor\UmkmCompareController;
 use App\Http\Controllers\Umkm\InovasiController;
 use App\Http\Controllers\Umkm\PenawaranController as UmkmPenawaranController;
+use App\Http\Controllers\Umkm\InfografisController;
 use App\Http\Controllers\Investor\ProposalController as InvestorProposalController;
 use App\Http\Controllers\Pemerintah\VerifikasiController;
 use App\Http\Controllers\Pemerintah\VerifikasiUmkmController;
@@ -180,6 +181,9 @@ Route::prefix('umkm')->name('umkm.')->middleware('umkm.verified')->group(functio
     Route::get('/regulasi/{id}', [UmkmRegulasiController::class, 'show'])
         ->whereNumber('id')
         ->name('regulasi.show');
+    // Infografis Progres Proyek
+    Route::get('/infografis', [InfografisController::class, 'index'])
+        ->name('infografis.index');
 
 });
 
