@@ -29,4 +29,15 @@ class Proposal extends Model
 {
     return $this->hasMany(PenawaranPendanaan::class, 'id_proposal', 'id_proposal');
 }
+
+
+    public function detailPekerjaan()
+    {
+        return $this->hasMany(
+            DetailPekerjaanProyek::class,
+            'id_proposal',
+            'id_proposal'
+        );
+    }
+
 }
