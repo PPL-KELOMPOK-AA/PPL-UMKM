@@ -7,8 +7,17 @@
 
 <div class="page-heading">
     <h1>Pantau Kolaborasi UMKM &amp; Investor</h1>
-    <p>Pantau seluruh penawaran pendanaan dan perkembangan kolaborasi, dari penawaran investor hingga disetujui pemerintah.</p>
+    <p>Pantau seluruh penawaran pendanaan, tinjau kesesuaian regulasi, dan putuskan kelayakan kolaborasi.</p>
 </div>
+
+{{-- NOTIFIKASI FLASH --}}
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3" role="alert" style="border-radius: 12px;">
+        <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+        <div>{{ session('success') }}</div>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
 
 {{-- FILTER STATUS --}}
 <div class="d-flex flex-wrap gap-2 mb-3">
@@ -54,6 +63,7 @@
                     <th>Tgl. Penawaran</th>
                     <th>Aktivitas Terakhir</th>
                     <th>Status</th>
+                    <th style="text-align: right;">Aksi</th>
                 </tr>
             </thead>
 
@@ -67,10 +77,17 @@
                         <td>{{ $p->tanggal_penawaran ? $p->tanggal_penawaran->format('d M Y') : '-' }}</td>
                         <td>{{ $p->updated_at ? $p->updated_at->format('d M Y, H:i') : '-' }}</td>
                         <td><span class="status-badge {{ $p->status_badge }}">{{ $p->status_label }}</span></td>
+                        <td style="text-align: right;">
+                            <a href="{{ route('pemerintah.kolaborasi.show', $p->id_penawaran) }}"
+                               class="btn-dashboard"
+                               style="padding: 7px 14px; font-size: 11px;">
+                                <i class="bi bi-clipboard-check"></i> Tinjau
+                            </a>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="empty-state">
+                        <td colspan="8" class="empty-state">
                             <i class="bi bi-folder2-open"></i>
                             <p>Tidak ada data kolaborasi yang sesuai.</p>
                         </td>
