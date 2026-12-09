@@ -40,4 +40,71 @@ class Proposal extends Model
         );
     }
 
+    public function inovasi()
+    {
+        return $this->hasOne(
+            Inovasi::class,
+            'id_proposal',
+            'id_proposal'
+        );
+    }
+
+    public function penawaranDisetujui()
+    {
+        return $this->hasOne(
+            PenawaranPendanaan::class,
+            'id_proposal',
+            'id_proposal'
+        )->where('status', PenawaranPendanaan::STATUS_DISETUJUI);
+    }
+
+    /**
+     * Hitung ringkasan progres checklist pekerjaan dan sub-pekerjaan untuk proposal ini.
+     */
+    public function ringkasanProgresChecklist(): array
+    {
+        $pekerjaanList = $this->relationLoaded('detailPekerjaan')
+            ? $this->detailPekerjaan
+            : $this->detailPekerjaan()->with('subPekerjaan')->get();
+
+        $totalPekerjaan = $pekerjaanList->count();
+        $pekerjaanSelesai = $pekerjaanList->where('status', 'selesai')->count();
+        $pekerjaanBerlangsung = $pekerjaanList->where('status', 'berlangsung')->count();
+        $pekerjaanBelum = $pekerjaanList->where('status', 'belum_dikerjakan')->count();
+
+        $totalUnit = 0;
+        $unitSelesai = 0;
+        $totalSub = 0;
+        $subSelesai = 0;
+
+        foreach ($pekerjaanList as $pekerjaan) {
+            $subs = $pekerjaan->relationLoaded('subPekerjaan')
+                ? $pekerjaan->subPekerjaan
+                : $pekerjaan->subPekerjaan()->get();
+
+            $totalSub += $subs->count();
+            $subSelesai += $subs->where('is_selesai', true)->count();
+
+            $progres = $pekerjaan->ringkasanProgres();
+            $totalUnit += $progres['target'];
+            $unitSelesai += $progres['selesai'];
+        }
+
+        $persentase = $totalUnit > 0
+            ? (int) round(($unitSelesai / $totalUnit) * 100)
+            : 0;
+
+        return [
+            'total_pekerjaan'       => $totalPekerjaan,
+            'pekerjaan_selesai'     => $pekerjaanSelesai,
+            'pekerjaan_berlangsung' => $pekerjaanBerlangsung,
+            'pekerjaan_belum'       => $pekerjaanBelum,
+            'total_sub'             => $totalSub,
+            'sub_selesai'           => $subSelesai,
+            'total_unit'            => $totalUnit,
+            'unit_selesai'          => $unitSelesai,
+            'persentase'            => $persentase,
+        ];
+    }
+
 }

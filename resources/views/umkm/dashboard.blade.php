@@ -79,7 +79,7 @@
                     <i class="bi bi-lightbulb"></i>
                 </div>
             </div>
-            <h3 class="stat-value">0</h3>
+            <h3 class="stat-value">{{ $totalInovasi ?? 0 }}</h3>
             <p class="stat-description">Total inovasi yang telah kamu buat.</p>
         </div>
     </div>
@@ -92,7 +92,7 @@
                     <i class="bi bi-graph-up-arrow"></i>
                 </div>
             </div>
-            <h3 class="stat-value">0</h3>
+            <h3 class="stat-value">{{ $inovasiBerjalan ?? 0 }}</h3>
             <p class="stat-description">Inovasi yang sedang dalam proses kerja sama.</p>
         </div>
     </div>
@@ -105,7 +105,7 @@
                     <i class="bi bi-handshake"></i>
                 </div>
             </div>
-            <h3 class="stat-value">0</h3>
+            <h3 class="stat-value">{{ $totalPenawaran ?? 0 }}</h3>
             <p class="stat-description">Penawaran yang masuk untuk inovasimu.</p>
         </div>
     </div>
@@ -136,12 +136,43 @@
             </thead>
 
             <tbody>
-                <tr>
-                    <td colspan="4" class="empty-state">
-                        <i class="bi bi-folder2-open"></i>
-                        <p>Belum ada inovasi yang terdaftar.</p>
-                    </td>
-                </tr>
+                @forelse ($inovasis ?? [] as $inovasi)
+                    <tr>
+                        <td>
+                            @if ($inovasi->id_proposal)
+                                <a href="{{ route('umkm.inovasi.checklist', $inovasi->id_inovasi) }}"
+                                   class="fw-semibold text-decoration-none"
+                                   style="color: var(--navy);">
+                                    {{ $inovasi->nama_inovasi }}
+                                </a>
+                            @else
+                                <a href="{{ route('umkm.inovasi.index') }}"
+                                   class="fw-semibold text-decoration-none"
+                                   style="color: var(--navy);">
+                                    {{ $inovasi->nama_inovasi }}
+                                </a>
+                            @endif
+                        </td>
+                        <td>{{ $inovasi->kategori }}</td>
+                        <td>
+                            @if ($inovasi->id_proposal)
+                                {{ $penawaranPerProposal[$inovasi->id_proposal] ?? 0 }} Penawaran
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td>
+                            <span class="status-badge">{{ $inovasi->status }}</span>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            <i class="bi bi-folder2-open"></i>
+                            <p>Belum ada inovasi yang terdaftar.</p>
+                        </td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </div>

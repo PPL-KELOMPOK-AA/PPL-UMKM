@@ -81,7 +81,7 @@
                     </div>
                 </div>
 
-                <div class="stat-value">0</div>
+                <div class="stat-value">{{ $totalInovasi ?? 0 }}</div>
                 <div class="stat-description">
                     Inovasi yang tersedia di platform
                 </div>
@@ -97,7 +97,7 @@
                     </div>
                 </div>
 
-                <div class="stat-value">0</div>
+                <div class="stat-value">{{ $investasiBerjalanCount ?? 0 }}</div>
                 <div class="stat-description">
                     Kerja sama pendanaan yang sedang berjalan
                 </div>
@@ -113,9 +113,15 @@
                     </div>
                 </div>
 
-                <div class="stat-value">—</div>
+                <div class="stat-value" @if(!empty($penawaranTerbanyak)) style="font-size: 18px; letter-spacing: -0.3px; line-height: 1.3;" @endif>
+                    {{ $penawaranTerbanyak ? \Illuminate\Support\Str::limit($penawaranTerbanyak->judul, 36) : '—' }}
+                </div>
                 <div class="stat-description">
-                    Inovasi dengan jumlah penawaran tertinggi
+                    @if(!empty($penawaranTerbanyak))
+                        {{ $penawaranTerbanyak->jumlah_penawaran }} penawaran masuk
+                    @else
+                        Inovasi dengan jumlah penawaran tertinggi
+                    @endif
                 </div>
             </div>
         </div>
@@ -130,7 +136,7 @@
                 <p>Pantau perkembangan kerja sama pendanaanmu.</p>
             </div>
 
-            <a href="#investasi" class="btn-dashboard">
+            <a href="{{ route('investor.penawaran.index') }}" class="btn-dashboard">
                 Lihat Semua
                 <i class="bi bi-arrow-right"></i>
             </a>
@@ -144,23 +150,58 @@
                         <th>Pelaku UMKM</th>
                         <th>Nilai Pendanaan</th>
                         <th>Status</th>
+                        <th class="text-end">Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
-
-                    <tr>
-                        <td colspan="4">
-                            <div class="empty-state">
-                                <i class="bi bi-folder2-open"></i>
-                                <h3>Belum ada investasi berjalan</h3>
-                                <p>
-                                    Kerja sama pendanaan yang sudah berjalan
-                                    akan ditampilkan di bagian ini.
-                                </p>
-                            </div>
-                        </td>
-                    </tr>
+                    @forelse ($investasiBerjalan ?? [] as $inv)
+                        @php
+                            $proposal = $inv->proposal;
+                            $ringkasan = $proposal ? $proposal->ringkasanProgresChecklist() : null;
+                        @endphp
+                        <tr>
+                            <td>
+                                <div class="project-name">{{ $proposal->judul ?? '-' }}</div>
+                                @if ($ringkasan && $ringkasan['total_pekerjaan'] > 0)
+                                    <div class="project-category">
+                                        Progres: {{ $ringkasan['persentase'] }}% ({{ $ringkasan['unit_selesai'] }}/{{ $ringkasan['total_unit'] }} item selesai)
+                                    </div>
+                                @else
+                                    <div class="project-category">Menunggu checklist program dari UMKM</div>
+                                @endif
+                            </td>
+                            <td>{{ $proposal->umkm->nama_usaha ?? '-' }}</td>
+                            <td class="fw-semibold" style="color: var(--navy);">
+                                Rp {{ number_format($inv->jumlah_dana, 0, ',', '.') }}
+                            </td>
+                            <td>
+                                <span class="status-badge">Berjalan</span>
+                            </td>
+                            <td class="text-end">
+                                @if ($proposal)
+                                    <a href="{{ route('investor.infografis.show', $proposal->id_proposal) }}"
+                                       class="btn-dashboard"
+                                       style="padding: 7px 13px; font-size: 11px;">
+                                        <i class="bi bi-bar-chart-line"></i> Lihat Progres
+                                    </a>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <i class="bi bi-folder2-open"></i>
+                                    <h3>Belum ada investasi berjalan</h3>
+                                    <p>
+                                        Kerja sama pendanaan yang sudah berjalan
+                                        akan ditampilkan di bagian ini.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

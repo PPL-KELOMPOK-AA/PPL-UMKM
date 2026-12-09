@@ -7,9 +7,13 @@ use App\Http\Controllers\Auth\InvestorAuthController;
 use App\Http\Controllers\Auth\PemerintahAuthController;
 use App\Http\Controllers\Auth\UmkmAuthController;
 use App\Http\Controllers\Investor\PenawaranController as InvestorPenawaranController;
+use App\Http\Controllers\Investor\DashboardController as InvestorDashboardController;
+use App\Http\Controllers\Investor\InfografisController as InvestorInfografisController;
 use App\Http\Controllers\Investor\ProfilController;
 use App\Http\Controllers\Investor\UmkmCompareController;
 use App\Http\Controllers\Umkm\InovasiController;
+use App\Http\Controllers\Umkm\ChecklistProyekController;
+use App\Http\Controllers\Umkm\DashboardController as UmkmDashboardController;
 use App\Http\Controllers\Umkm\PenawaranController as UmkmPenawaranController;
 use App\Http\Controllers\Umkm\InfografisController;
 use App\Http\Controllers\Investor\ProposalController as InvestorProposalController;
@@ -74,37 +78,11 @@ Route::post('/register/investor', [InvestorAuthController::class, 'register'])
 
 // ========================================== DASHBOARD ==========================================
 
-Route::get('/umkm/dashboard', function () {
-    if (session('auth_role') !== 'umkm') {
-        return redirect()->route('login.pilih');
-    }
+Route::get('/umkm/dashboard', [UmkmDashboardController::class, 'index'])
+    ->name('umkm.dashboard');
 
-    $umkm = DB::table('umkms')
-        ->where('id_UMKM', session('auth_id'))
-        ->first();
-
-    if (!$umkm) {
-        return redirect()->route('login.pilih');
-    }
-
-    return view('umkm.dashboard', compact('umkm'));
-})->name('umkm.dashboard');
-
-Route::get('/investor/dashboard', function () {
-    if (session('auth_role') !== 'investor') {
-        return redirect()->route('login.pilih');
-    }
-
-    $investor = DB::table('investors')
-        ->where('id_investor', session('auth_id'))
-        ->first();
-
-    if (!$investor) {
-        return redirect()->route('login.pilih');
-    }
-
-    return view('investor.dashboard', compact('investor'));
-})->name('investor.dashboard');
+Route::get('/investor/dashboard', [InvestorDashboardController::class, 'index'])
+    ->name('investor.dashboard');
 
 Route::get('/pemerintah/dashboard', [PemerintahDashboardController::class, 'index'])
     ->middleware('pemerintah')
@@ -151,6 +129,29 @@ Route::prefix('umkm')->name('umkm.')->group(function () {
 
     Route::delete('/inovasi/{id}', [InovasiController::class, 'destroy'])
         ->name('inovasi.destroy');
+
+    // Checklist Program Proyek (untuk Inovasi hasil Proposal yang disetujui Pemerintah)
+    Route::get('/inovasi/{id}/checklist', [ChecklistProyekController::class, 'show'])
+        ->whereNumber('id')
+        ->name('inovasi.checklist');
+    Route::post('/inovasi/{id}/checklist/pekerjaan', [ChecklistProyekController::class, 'storePekerjaan'])
+        ->whereNumber('id')
+        ->name('inovasi.checklist.pekerjaan.store');
+    Route::post('/inovasi/{id}/checklist/pekerjaan/{idPekerjaan}/sub', [ChecklistProyekController::class, 'storeSubPekerjaan'])
+        ->whereNumber(['id', 'idPekerjaan'])
+        ->name('inovasi.checklist.sub.store');
+    Route::patch('/inovasi/{id}/checklist/sub/{idSub}/toggle', [ChecklistProyekController::class, 'toggleSubPekerjaan'])
+        ->whereNumber(['id', 'idSub'])
+        ->name('inovasi.checklist.sub.toggle');
+    Route::patch('/inovasi/{id}/checklist/pekerjaan/{idPekerjaan}/toggle', [ChecklistProyekController::class, 'togglePekerjaan'])
+        ->whereNumber(['id', 'idPekerjaan'])
+        ->name('inovasi.checklist.pekerjaan.toggle');
+    Route::delete('/inovasi/{id}/checklist/pekerjaan/{idPekerjaan}', [ChecklistProyekController::class, 'destroyPekerjaan'])
+        ->whereNumber(['id', 'idPekerjaan'])
+        ->name('inovasi.checklist.pekerjaan.destroy');
+    Route::delete('/inovasi/{id}/checklist/sub/{idSub}', [ChecklistProyekController::class, 'destroySubPekerjaan'])
+        ->whereNumber(['id', 'idSub'])
+        ->name('inovasi.checklist.sub.destroy');
 
 });
 
@@ -231,6 +232,13 @@ Route::prefix('investor')->name('investor.')->group(function () {
     Route::get('/regulasi/{id}', [InvestorRegulasiController::class, 'show'])
         ->whereNumber('id')
         ->name('regulasi.show');
+
+    // Infografis Progres Proyek (Read-Only untuk Investor)
+    Route::get('/infografis', [InvestorInfografisController::class, 'index'])
+        ->name('infografis.index');
+    Route::get('/infografis/{id}', [InvestorInfografisController::class, 'show'])
+        ->whereNumber('id')
+        ->name('infografis.show');
 });
 
 // ========================================== PEMERINTAH (VERIFIKASI & REGULASI) ==========================================

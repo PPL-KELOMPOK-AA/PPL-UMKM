@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pemerintah;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inovasi;
 use App\Models\KerjaSamaPendanaan;
 use App\Models\PenawaranPendanaan;
 use App\Models\Regulasi;
@@ -103,7 +104,7 @@ class KolaborasiController extends Controller
         $penawaran->ditinjau_oleh = session('auth_username');
         $penawaran->save();
 
-        // Jika disetujui (Patuh), catat juga ke tabel kerja_sama_pendanaans agar kerja sama resmi berjalan
+        // Jika disetujui (Patuh), catat ke kerja_sama_pendanaans dan masukkan identitas proyek ke Inovasi Saya milik UMKM
         if ($request->status === PenawaranPendanaan::STATUS_DISETUJUI && $penawaran->proposal) {
             KerjaSamaPendanaan::firstOrCreate(
                 [
@@ -116,6 +117,8 @@ class KolaborasiController extends Controller
                     'tanggal_selesai' => now()->addMonths(6)->toDateString(),
                 ]
             );
+
+            Inovasi::buatDariProposalDisetujui($penawaran->proposal);
         }
 
         $pesan = match ($request->status) {

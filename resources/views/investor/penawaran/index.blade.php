@@ -21,17 +21,28 @@
     .pn-foot {
         display: flex;
         justify-content: space-between;
-        align-items: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
         padding-top: 14px;
         border-top: 1px solid var(--border);
+    }
+    .pn-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
     }
     .pn-label { color: var(--text-muted); font-size: 11px; }
     .pn-dana { color: var(--navy); font-size: 16px; font-weight: 700; }
 
-    .badge-status { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-status { padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
     .st-menunggu { background: #fff4db; color: #a8730a; }
-    .st-diterima { background: #e8f6ee; color: #1f7a45; }
-    .st-ditolak  { background: #fdecec; color: #bc2c2c; }
+    .st-menunggu_pemerintah, .st-dipilih_umkm { background: #eaf1fb; color: #1e4278; }
+    .st-berjalan, .st-diterima, .st-disetujui_pemerintah { background: #e8f6ed; color: #1f7a45; }
+    .st-revisi_pemerintah { background: #fff3dc; color: #a8751b; }
+    .st-ditolak, .st-ditolak_pemerintah { background: #fdecec; color: #bc2c2c; }
+    .st-tidak_dipilih { background: #f1f3f5; color: #6c757d; }
 
     .empty-box { padding: 50px 20px; text-align: center; color: var(--text-muted); font-size: 13px; }
 </style>
@@ -51,6 +62,20 @@
 @if ($penawarans->count() > 0)
     <div class="pn-list">
         @foreach ($penawarans as $pn)
+            @php
+                $isBerjalan = $pn->status === \App\Models\PenawaranPendanaan::STATUS_DISETUJUI;
+                $statusLabel = match ($pn->status) {
+                    \App\Models\PenawaranPendanaan::STATUS_DISETUJUI           => 'Berjalan',
+                    \App\Models\PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH => 'Menunggu Tinjauan Pemerintah',
+                    \App\Models\PenawaranPendanaan::STATUS_DIPILIH_UMKM        => 'Dipilih UMKM',
+                    \App\Models\PenawaranPendanaan::STATUS_REVISI              => 'Perlu Revisi',
+                    \App\Models\PenawaranPendanaan::STATUS_DITOLAK             => 'Ditolak Pemerintah',
+                    \App\Models\PenawaranPendanaan::STATUS_TIDAK_DIPILIH       => 'Tidak Dipilih',
+                    \App\Models\PenawaranPendanaan::STATUS_MENUNGGU            => 'Menunggu',
+                    default => ucfirst(str_replace('_', ' ', (string) $pn->status)),
+                };
+                $ringkasan = ($isBerjalan && $pn->proposal) ? $pn->proposal->ringkasanProgresChecklist() : null;
+            @endphp
             <div class="dashboard-card pn-card">
 
                 <div class="pn-top">
@@ -63,12 +88,41 @@
                 <h3 class="pn-title">{{ $pn->proposal->judul ?? 'Proposal tidak ditemukan' }}</h3>
                 <p class="pn-syarat">Persyaratan: {{ $pn->persyaratan }}</p>
 
+                @if ($isBerjalan && $ringkasan && $ringkasan['total_pekerjaan'] > 0)
+                    <div class="mb-3 p-2 rounded-3" style="background: #f8fafd; border: 1px solid #e7edf6; font-size: 12px;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted">Progres Proyek UMKM</span>
+                            <strong style="color: var(--navy);">{{ $ringkasan['persentase'] }}% ({{ $ringkasan['unit_selesai'] }}/{{ $ringkasan['total_unit'] }} item)</strong>
+                        </div>
+                        <div class="progress" style="height: 6px; border-radius: 99px;">
+                            <div class="progress-bar {{ $ringkasan['persentase'] === 100 ? 'bg-success' : '' }}"
+                                 style="width: {{ $ringkasan['persentase'] }}%; {{ $ringkasan['persentase'] < 100 ? 'background: var(--navy);' : '' }}"></div>
+                        </div>
+                    </div>
+                @endif
+
                 <div class="pn-foot">
                     <div>
                         <div class="pn-label">Dana yang kamu tawarkan</div>
                         <div class="pn-dana">Rp {{ number_format($pn->jumlah_dana, 0, ',', '.') }}</div>
                     </div>
-                    <span class="badge-status st-{{ $pn->status }}">{{ ucfirst($pn->status) }}</span>
+
+                    <div class="pn-actions">
+                        <span class="badge-status {{ $isBerjalan ? 'st-berjalan' : 'st-' . $pn->status }}">
+                            @if($isBerjalan)
+                                <i class="bi bi-play-circle-fill"></i>
+                            @endif
+                            {{ $statusLabel }}
+                        </span>
+
+                        @if ($isBerjalan && $pn->proposal)
+                            <a href="{{ route('investor.infografis.show', $pn->proposal->id_proposal) }}"
+                               class="btn-dashboard"
+                               style="padding: 9px 15px; font-size: 12px;">
+                                <i class="bi bi-bar-chart-line"></i> Lihat Progres
+                            </a>
+                        @endif
+                    </div>
                 </div>
 
             </div>

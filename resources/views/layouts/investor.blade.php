@@ -773,8 +773,8 @@
                 <span>Regulasi Investasi</span>
             </a>
 
-            <a href="#investasi"
-               class="sidebar-link {{ request()->routeIs('investor.investasi') ? 'active' : '' }}">
+            <a href="{{ route('investor.infografis.index') }}"
+               class="sidebar-link {{ request()->routeIs('investor.infografis.*') ? 'active' : '' }}">
                 <i class="bi bi-graph-up-arrow"></i>
                 <span>Pantau Investasi</span>
             </a>

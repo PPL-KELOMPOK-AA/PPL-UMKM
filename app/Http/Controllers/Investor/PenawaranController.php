@@ -96,9 +96,13 @@ public function store(Request $request, $id)
             return redirect()->route('login.pilih');
         }
 
-        $penawarans = PenawaranPendanaan::with('proposal.umkm')
+        $penawarans = PenawaranPendanaan::with([
+            'proposal.umkm',
+            'proposal.detailPekerjaan.subPekerjaan',
+        ])
             ->where('id_investor', session('auth_id'))
             ->orderByDesc('tanggal_penawaran')
+            ->orderByDesc('id_penawaran')
             ->get();
 
         return view('investor.penawaran.index', compact('penawarans'));
