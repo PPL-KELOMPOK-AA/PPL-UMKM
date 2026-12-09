@@ -18,10 +18,16 @@ class PenawaranPendanaan extends Model
         'id_proposal',
         'id_investor',
         'status',
+        'catatan_pemerintah',
+        'regulasi_terpenuhi',
+        'ditinjau_pada',
+        'ditinjau_oleh',
     ];
 
     protected $casts = [
-        'tanggal_penawaran' => 'date',
+        'tanggal_penawaran'  => 'date',
+        'regulasi_terpenuhi' => 'array',
+        'ditinjau_pada'      => 'datetime',
     ];
 
     // ---- Tahapan kolaborasi (SCRUM-18: dipantau Pemerintah lewat dashboard) ----
@@ -30,6 +36,10 @@ class PenawaranPendanaan extends Model
     public const STATUS_MENUNGGU_PEMERINTAH = 'menunggu_pemerintah';  // UMKM memilih, menunggu tinjauan pemerintah
     public const STATUS_DISETUJUI           = 'disetujui_pemerintah'; // kolaborasi berjalan
     public const STATUS_TIDAK_DIPILIH       = 'tidak_dipilih';
+
+    // ---- Status hasil tinjauan kesesuaian Pemerintah (SCRUM-22 / FR-16) ----
+    public const STATUS_REVISI              = 'revisi_pemerintah';    // perlu perbaikan / revisi
+    public const STATUS_DITOLAK             = 'ditolak_pemerintah';   // tidak patuh / ditolak pemerintah
 
     /** Status yang sudah dihitung sebagai "kolaborasi" (UMKM sudah memilih investor). */
     public const STATUS_KOLABORASI = [
@@ -42,11 +52,13 @@ class PenawaranPendanaan extends Model
     public static function statusMeta(): array
     {
         return [
-            self::STATUS_MENUNGGU            => ['label' => 'Menunggu Dipilih UMKM',       'badge' => 'muted'],
-            self::STATUS_DIPILIH_UMKM        => ['label' => 'Dipilih UMKM',                'badge' => 'info'],
+            self::STATUS_MENUNGGU            => ['label' => 'Menunggu Dipilih UMKM',        'badge' => 'muted'],
+            self::STATUS_DIPILIH_UMKM        => ['label' => 'Dipilih UMKM',                 'badge' => 'info'],
             self::STATUS_MENUNGGU_PEMERINTAH => ['label' => 'Menunggu Tinjauan Pemerintah', 'badge' => 'pending'],
-            self::STATUS_DISETUJUI           => ['label' => 'Berjalan (Disetujui)',        'badge' => ''],
-            self::STATUS_TIDAK_DIPILIH       => ['label' => 'Tidak Dipilih',               'badge' => 'muted'],
+            self::STATUS_DISETUJUI           => ['label' => 'Berjalan (Disetujui)',         'badge' => ''],
+            self::STATUS_REVISI              => ['label' => 'Perlu Revisi',                 'badge' => 'pending'],
+            self::STATUS_DITOLAK             => ['label' => 'Ditolak Pemerintah',           'badge' => 'rejected'],
+            self::STATUS_TIDAK_DIPILIH       => ['label' => 'Tidak Dipilih',                'badge' => 'muted'],
         ];
     }
 

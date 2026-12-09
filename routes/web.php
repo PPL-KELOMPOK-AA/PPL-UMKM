@@ -257,6 +257,14 @@ Route::prefix('pemerintah')->name('pemerintah.')->middleware('pemerintah')->grou
     // Pantau Kolaborasi (SCRUM-18)
     Route::get('/kolaborasi', [PemerintahKolaborasiController::class, 'index'])
         ->name('kolaborasi.index');
+        
+       // Tinjau Kesesuaian & Kepatuhan Kolaborasi (FR-16 / SCRUM-22)   
+    Route::get('/kolaborasi/{id}', [PemerintahKolaborasiController::class, 'show'])
+        ->whereNumber('id')
+        ->name('kolaborasi.show');
+    Route::put('/kolaborasi/{id}/tinjau', [PemerintahKolaborasiController::class, 'tinjau'])
+        ->whereNumber('id')
+        ->name('kolaborasi.tinjau');
 
     // Kelola Regulasi (FR-15 / SCRUM-21)
     Route::resource('regulasi', RegulasiController::class);
