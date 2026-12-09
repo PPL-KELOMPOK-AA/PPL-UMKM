@@ -7,8 +7,22 @@
 
 <div class="page-heading">
     <h1>Inovasi Saya</h1>
-    <p>Kelola portofolio inovasi dan pantau penawaran dari investor.</p>
+    <p>Kelola portofolio inovasi, proyek kolaborasi yang disetujui pemerintah, dan pantau penawaran dari investor.</p>
 </div>
+
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
 
 {{-- TAB NAVIGASI --}}
 <ul class="nav nav-tabs mb-4" id="inovasiTab" role="tablist">
@@ -49,7 +63,7 @@
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h5 class="fw-semibold mb-1">Portofolio Inovasi</h5>
+                <h5 class="fw-semibold mb-1">Portofolio &amp; Proyek Inovasi</h5>
                 <p class="text-muted small mb-0">
                     {{ $inovasis->count() }} inovasi terdaftar
                 </p>
@@ -63,9 +77,14 @@
         <div class="row g-4">
 
             @forelse ($inovasis as $inovasi)
+            @php
+                $isProyekProposal = !empty($inovasi->id_proposal) && $inovasi->proposal;
+                $ringkasan = $isProyekProposal ? $inovasi->proposal->ringkasanProgresChecklist() : null;
+                $penawaranSetuju = $isProyekProposal ? $inovasi->proposal->penawaranDisetujui : null;
+            @endphp
 
             <div class="col-md-6 col-xl-4">
-                <div class="card h-100 border-0 shadow-sm">
+                <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px; overflow: hidden;">
 
                     @if ($inovasi->gambar)
                     <img
@@ -73,6 +92,14 @@
                         class="card-img-top"
                         alt="{{ $inovasi->nama_inovasi }}"
                         style="height: 200px; object-fit: cover;">
+                    @elseif ($isProyekProposal)
+                    <div class="d-flex flex-column align-items-center justify-content-center p-3 text-center"
+                        style="height: 140px; background: linear-gradient(135deg, #102037 0%, #243f65 100%); color: #fff;">
+                        <i class="bi bi-kanban" style="font-size: 34px; color: #dce8fa;"></i>
+                        <span class="badge mt-2 px-3 py-1" style="background: rgba(255,255,255,0.16); color: #eaf1fb; font-size: 11px;">
+                            Proyek Proposal Disetujui Pemerintah
+                        </span>
+                    </div>
                     @else
                     <div class="bg-light d-flex align-items-center justify-content-center"
                         style="height: 200px;">
@@ -81,9 +108,9 @@
                     </div>
                     @endif
 
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <span class="badge bg-light text-primary">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="badge bg-light text-primary border">
                                 {{ $inovasi->kategori }}
                             </span>
 
@@ -93,37 +120,82 @@
                             </span>
                         </div>
 
-                        <h5 class="card-title fw-semibold">
-                            {{ $inovasi->nama_inovasi }}
+                        <h5 class="card-title fw-semibold mb-2">
+                            @if ($isProyekProposal)
+                                <a href="{{ route('umkm.inovasi.checklist', $inovasi->id_inovasi) }}"
+                                   class="text-decoration-none stretched-link"
+                                   style="color: var(--navy);">
+                                    {{ $inovasi->nama_inovasi }}
+                                </a>
+                            @else
+                                {{ $inovasi->nama_inovasi }}
+                            @endif
                         </h5>
 
-                        <p class="card-text text-muted small">
-                            {{ $inovasi->deskripsi }}
+                        <p class="card-text text-muted small mb-3">
+                            {{ \Illuminate\Support\Str::limit($inovasi->deskripsi, 130) }}
                         </p>
+
+                        @if ($isProyekProposal)
+                            <div class="mt-auto pt-2 border-top" style="font-size: 12px;">
+                                @if ($penawaranSetuju)
+                                    <div class="d-flex justify-content-between text-muted mb-1">
+                                        <span>Investor:</span>
+                                        <strong class="text-dark">{{ $penawaranSetuju->investor->nama_investor ?? '-' }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between text-muted mb-2">
+                                        <span>Dana Disepakati:</span>
+                                        <strong class="text-success">Rp {{ number_format($penawaranSetuju->jumlah_dana, 0, ',', '.') }}</strong>
+                                    </div>
+                                @endif
+
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted">Progres Checklist Program</span>
+                                    <strong style="color: var(--navy);">{{ $ringkasan['persentase'] }}%</strong>
+                                </div>
+                                <div class="progress mb-1" style="height: 8px; border-radius: 99px;">
+                                    <div class="progress-bar {{ $ringkasan['persentase'] === 100 ? 'bg-success' : '' }}"
+                                         style="width: {{ $ringkasan['persentase'] }}%; {{ $ringkasan['persentase'] < 100 ? 'background: var(--navy);' : '' }}"></div>
+                                </div>
+                                <small class="text-muted">
+                                    {{ $ringkasan['total_pekerjaan'] }} Pekerjaan &bull; {{ $ringkasan['unit_selesai'] }}/{{ $ringkasan['total_unit'] }} Item Selesai
+                                </small>
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="card-footer bg-white border-0 pt-0 pb-3">
-                        <div class="d-flex gap-2">
+                    <div class="card-footer bg-white border-0 pt-0 pb-3" style="position: relative; z-index: 2;">
+                        @if ($isProyekProposal)
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="{{ route('umkm.inovasi.checklist', $inovasi->id_inovasi) }}"
+                                   class="btn btn-sm btn-primary flex-grow-1">
+                                    <i class="bi bi-check2-square me-1"></i> Checklist Program
+                                </a>
+                                <a href="{{ route('umkm.infografis.index') }}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-bar-chart-line me-1"></i> Infografis
+                                </a>
+                            </div>
+                        @else
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('umkm.inovasi.edit', $inovasi->id_inovasi) }}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    Edit
+                                </a>
 
-                            <a href="{{ route('umkm.inovasi.edit', $inovasi->id_inovasi) }}"
-                                class="btn btn-sm btn-outline-primary">
-                                Edit
-                            </a>
+                                <form action="{{ route('umkm.inovasi.destroy', $inovasi->id_inovasi) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Apakah kamu yakin ingin menghapus inovasi ini?')">
 
-                            <form action="{{ route('umkm.inovasi.destroy', $inovasi->id_inovasi) }}"
-                                method="POST"
-                                onsubmit="return confirm('Apakah kamu yakin ingin menghapus inovasi ini?')">
+                                    @csrf
+                                    @method('DELETE')
 
-                                @csrf
-                                @method('DELETE')
-
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    Hapus
-                                </button>
-
-                            </form>
-
-                        </div>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
                     </div>
 
                 </div>
@@ -140,7 +212,7 @@
 
                     <p class="text-muted mb-0">
                         Portofolio inovasimu belum tersedia.
-                        Mulai dokumentasikan inovasi yang telah kamu kembangkan.
+                        Tambahkan portofolio atau ajukan proposal hingga disetujui pemerintah agar muncul di sini.
                     </p>
                 </div>
             </div>
@@ -265,7 +337,7 @@
                             Ditolak Pemerintah
                         </span>
 
-                        @elseif ($penawaran->status === 'perlu_revisi')
+                        @elseif ($penawaran->status === 'perlu_revisi' || $penawaran->status === 'revisi_pemerintah')
                         <span class="badge bg-warning text-dark">
                             Perlu Revisi
                         </span>
@@ -314,4 +386,6 @@
 
     </div>
 
-    @endsection
+</div>
+
+@endsection

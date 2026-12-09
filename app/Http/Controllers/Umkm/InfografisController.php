@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Umkm;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inovasi;
+use App\Models\PenawaranPendanaan;
 use App\Models\Proposal;
 
 class InfografisController extends Controller
@@ -13,19 +15,19 @@ class InfografisController extends Controller
             return redirect()->route('login.pilih');
         }
 
-        $idUmkm = session('auth_id');
+        $idUmkm = (int) session('auth_id');
+
+        Inovasi::sinkronkanProposalDisetujuiUntukUmkm($idUmkm);
 
         $proposals = Proposal::with([
             'umkm',
-            'penawaran.investor',
-            'detailPekerjaan',
+            'inovasi',
+            'penawaranDisetujui.investor',
+            'detailPekerjaan.subPekerjaan',
         ])
             ->where('id_UMKM', $idUmkm)
             ->whereHas('penawaran', function ($query) {
-                $query->where(
-                    'status',
-                    'disetujui_pemerintah'
-                );
+                $query->where('status', PenawaranPendanaan::STATUS_DISETUJUI);
             })
             ->orderByDesc('created_at')
             ->get();

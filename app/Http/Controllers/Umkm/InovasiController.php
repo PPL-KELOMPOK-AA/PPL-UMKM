@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Umkm;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inovasi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -183,7 +184,7 @@ public function destroy($id)
             return redirect()->route('login.pilih');
         }
 
-        $idUmkm = session('auth_id');
+        $idUmkm = (int) session('auth_id');
 
         $umkm = DB::table('umkms')
             ->where('id_UMKM', $idUmkm)
@@ -193,8 +194,15 @@ public function destroy($id)
             return redirect()->route('login.pilih');
         }
 
-        $inovasis = DB::table('inovasis')
+        // Pastikan setiap proposal yang disetujui pemerintah otomatis masuk ke Inovasi Saya
+        Inovasi::sinkronkanProposalDisetujuiUntukUmkm($idUmkm);
+
+        $inovasis = Inovasi::with([
+            'proposal.penawaranDisetujui.investor',
+            'proposal.detailPekerjaan.subPekerjaan',
+        ])
             ->where('id_UMKM', $idUmkm)
+            ->orderByDesc('id_inovasi')
             ->get();
 
         $proposals = DB::table('proposals')
