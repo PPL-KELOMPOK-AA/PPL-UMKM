@@ -97,22 +97,56 @@
                             </div>
                         </div>
 
-                        <div>
+                        <div style="min-width: 260px; max-width: 360px;">
+
                             @foreach ($proposal->penawaran as $penawaran)
 
-                                @if ($penawaran->status === \App\Models\PenawaranPendanaan::STATUS_DISETUJUI)
-                                    <span class="badge bg-success mb-1">
-                                        <i class="bi bi-check-circle me-1"></i>
-                                        Disetujui Pemerintah
-                                    </span>
-                                @elseif ($penawaran->status === \App\Models\PenawaranPendanaan::STATUS_DITOLAK)
-                                    <span class="badge bg-danger mb-1">
-                                        <i class="bi bi-x-circle me-1"></i>
-                                        Ditolak Pemerintah
-                                    </span>
-                                @endif
+                                <div class="border rounded-3 p-3 mb-2">
+
+                                    @if ($penawaran->status === \App\Models\PenawaranPendanaan::STATUS_DISETUJUI)
+                                        <span class="badge bg-success mb-2">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Disetujui Pemerintah
+                                        </span>
+                                    @elseif ($penawaran->status === \App\Models\PenawaranPendanaan::STATUS_DITOLAK)
+                                        <span class="badge bg-danger mb-2">
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Ditolak Pemerintah
+                                        </span>
+                                    @endif
+
+                                    <div class="small text-muted mb-2">
+                                        Investor:
+                                        <strong class="text-dark">
+                                            {{ $penawaran->investor->nama_investor ?? 'Tidak tersedia' }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="small text-muted mb-2">
+                                        Dana penawaran:
+                                        <strong class="text-dark">
+                                            Rp {{ number_format($penawaran->jumlah_dana, 0, ',', '.') }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="small text-muted mb-2">
+                                        Tanggal keputusan:
+                                        <strong class="text-dark">
+                                            {{ $penawaran->ditinjau_pada ? $penawaran->ditinjau_pada->format('d M Y H:i') : 'Belum tersedia' }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="small text-muted">
+                                        Catatan pemerintah:
+                                        <p class="text-dark mb-0 mt-1">
+                                            {{ $penawaran->catatan_pemerintah ?: 'Tidak ada catatan.' }}
+                                        </p>
+                                    </div>
+
+                                </div>
 
                             @endforeach
+
                         </div>
 
                     </div>
@@ -122,9 +156,8 @@
             @empty
 
                 <div class="text-center py-5">
-
                     <i class="bi bi-clock-history text-secondary"
-                       style="font-size: 48px;"></i>
+                    style="font-size: 48px;"></i>
 
                     <h5 class="fw-bold mt-3">
                         Belum Ada Riwayat Pengajuan
@@ -134,7 +167,6 @@
                         Proposal yang telah disetujui atau ditolak pemerintah
                         akan ditampilkan di halaman ini.
                     </p>
-
                 </div>
 
             @endforelse
@@ -142,6 +174,4 @@
         </div>
     </div>
 
-</div>
-
-@endsection
+    @endsection

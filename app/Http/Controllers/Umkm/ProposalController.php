@@ -51,11 +51,12 @@ class ProposalController extends Controller
         $idUmkm = (int) session('auth_id');
 
         $riwayatProposal = Proposal::with([
-        'penawaran' => function ($query) {
-            $query->whereIn('status', [
-                PenawaranPendanaan::STATUS_DISETUJUI,
-                PenawaranPendanaan::STATUS_DITOLAK,
-            ]);
+            'penawaran' => function ($query) {
+                $query->with('investor')
+                ->whereIn('status', [
+                    PenawaranPendanaan::STATUS_DISETUJUI,
+                    PenawaranPendanaan::STATUS_DITOLAK,
+                ]);
         },
     ])
         ->where('id_UMKM', $idUmkm)
@@ -70,5 +71,4 @@ class ProposalController extends Controller
 
     return view('umkm.riwayat.index', compact('riwayatProposal'));
     }
-
 }
