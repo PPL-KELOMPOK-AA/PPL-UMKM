@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Umkm;
-
+use App\Models\PenawaranPendanaan;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Proposal;
@@ -45,4 +45,30 @@ class ProposalController extends Controller
 
         return redirect()->back()->with('success', 'Proposal proyek berhasil diajukan!');
     }
+
+    public function riwayat()
+    {
+        $idUmkm = (int) session('auth_id');
+
+        $riwayatProposal = Proposal::with([
+        'penawaran' => function ($query) {
+            $query->whereIn('status', [
+                PenawaranPendanaan::STATUS_DISETUJUI,
+                PenawaranPendanaan::STATUS_DITOLAK,
+            ]);
+        },
+    ])
+        ->where('id_UMKM', $idUmkm)
+        ->whereHas('penawaran', function ($query) {
+            $query->whereIn('status', [
+                PenawaranPendanaan::STATUS_DISETUJUI,
+                PenawaranPendanaan::STATUS_DITOLAK,
+            ]);
+        })
+        ->orderByDesc('tanggal_pengajuan')
+        ->get();
+
+    return view('umkm.riwayat.index', compact('riwayatProposal'));
+    }
+
 }
