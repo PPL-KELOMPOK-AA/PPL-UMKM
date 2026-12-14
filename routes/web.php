@@ -185,6 +185,9 @@ Route::prefix('umkm')->name('umkm.')->middleware('umkm.verified')->group(functio
     // Infografis Progres Proyek
     Route::get('/infografis', [InfografisController::class, 'index'])
         ->name('infografis.index');
+    // Riwayat Pengajuan Proposal
+    Route::get('/riwayat', [UmkmProposalController::class, 'riwayat'])
+        ->name('riwayat.index');
 
 });
 
