@@ -7,6 +7,7 @@ use App\Models\Inovasi;
 use App\Models\KerjaSamaPendanaan;
 use App\Models\PenawaranPendanaan;
 use App\Models\Regulasi;
+use App\Models\RiwayatKolaborasi;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -61,7 +62,13 @@ class KolaborasiController extends Controller
         $penawaran = PenawaranPendanaan::with(['proposal.umkm', 'investor'])->findOrFail($id);
         $regulasis = Regulasi::orderBy('tanggal_berlaku', 'desc')->get();
 
-        return view('pemerintah.kolaborasi.show', compact('penawaran', 'regulasis'));
+        // SCRUM-19: linimasa aktivitas untuk kolaborasi ini (terlama -> terbaru)
+        $riwayat = RiwayatKolaborasi::where('id_penawaran', $penawaran->id_penawaran)
+            ->orderBy('created_at')
+            ->orderBy('id_riwayat')
+            ->get();
+
+        return view('pemerintah.kolaborasi.show', compact('penawaran', 'regulasis', 'riwayat'));
     }
 
     /**
@@ -95,6 +102,8 @@ class KolaborasiController extends Controller
             'catatan_pemerintah.required' => 'Catatan atau alasan wajib diisi apabila status Revisi atau Ditolak.',
         ]);
 
+        $statusSebelum = $penawaran->status;
+
         $penawaran->status = $request->status;
         $penawaran->catatan_pemerintah = $request->catatan_pemerintah;
         $penawaran->regulasi_terpenuhi = array_values(
@@ -103,6 +112,21 @@ class KolaborasiController extends Controller
         $penawaran->ditinjau_pada = now();
         $penawaran->ditinjau_oleh = session('auth_username');
         $penawaran->save();
+
+        // SCRUM-19: catat keputusan tinjauan ke riwayat aktivitas kolaborasi
+        RiwayatKolaborasi::catat(
+            $penawaran,
+            match ($request->status) {
+                PenawaranPendanaan::STATUS_DISETUJUI => RiwayatKolaborasi::JENIS_DISETUJUI,
+                PenawaranPendanaan::STATUS_REVISI    => RiwayatKolaborasi::JENIS_REVISI,
+                default                              => RiwayatKolaborasi::JENIS_DITOLAK,
+            },
+            'pemerintah',
+            session('auth_username'),
+            $request->catatan_pemerintah ?: 'Kolaborasi dinyatakan patuh terhadap regulasi dan disetujui.',
+            $statusSebelum,
+            $request->status
+        );
 
         // Jika disetujui (Patuh), catat ke kerja_sama_pendanaans dan masukkan identitas proyek ke Inovasi Saya milik UMKM
         if ($request->status === PenawaranPendanaan::STATUS_DISETUJUI && $penawaran->proposal) {

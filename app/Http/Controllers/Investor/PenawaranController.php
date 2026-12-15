@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Investor;
 use App\Http\Controllers\Controller;
 use App\Models\PenawaranPendanaan;
 use App\Models\Proposal;
+use App\Models\RiwayatKolaborasi;
 use App\Models\Umkm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -76,7 +77,7 @@ public function store(Request $request, $id)
             ->with('error', 'Kamu sudah mengajukan penawaran untuk proposal ini.');
     }
 
-    PenawaranPendanaan::create([
+    $penawaran = PenawaranPendanaan::create([
         'jumlah_dana'       => $request->jumlah_dana,
         'persyaratan'       => $request->persyaratan,
         'tanggal_penawaran' => now()->toDateString(),
@@ -84,6 +85,18 @@ public function store(Request $request, $id)
         'id_investor'       => session('auth_id'),
         'status'            => 'menunggu',
     ]);
+
+    // SCRUM-19: catat ke riwayat aktivitas kolaborasi
+    RiwayatKolaborasi::catat(
+        $penawaran,
+        RiwayatKolaborasi::JENIS_DIAJUKAN,
+        'investor',
+        DB::table('investors')->where('id_investor', session('auth_id'))->value('nama_investor'),
+        'Mengajukan penawaran Rp ' . number_format((float) $request->jumlah_dana, 0, ',', '.')
+            . ' untuk proposal "' . $proposal->judul . '".',
+        null,
+        PenawaranPendanaan::STATUS_MENUNGGU
+    );
 
     return redirect()->route('investor.penawaran.index')
         ->with('success', 'Penawaran berhasil diajukan.');
