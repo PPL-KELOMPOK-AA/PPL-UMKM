@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Umkm;
 use App\Http\Controllers\Controller;
 use App\Models\DetailPekerjaanProyek;
 use App\Models\Inovasi;
+use App\Models\RiwayatKolaborasi;
 use App\Models\SubPekerjaanProyek;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -203,6 +204,14 @@ class ChecklistProyekController extends Controller
             $inovasi->sinkronkanStatusDariPekerjaan();
         });
 
+        // SCRUM-19: catat progres ke riwayat aktivitas kolaborasi
+        RiwayatKolaborasi::catatProgres(
+            (int) $inovasi->id_proposal,
+            ($sub->is_selesai ? 'Menyelesaikan' : 'Membuka kembali') . ' sub pekerjaan "' . $sub->nama_sub_pekerjaan
+                . '" pada pekerjaan "' . $sub->pekerjaan->nama_pekerjaan . '".',
+            $inovasi->umkm->nama_usaha ?? null
+        );
+
         if ($request->expectsJson()) {
             $proposal = $inovasi->proposal->fresh(['detailPekerjaan.subPekerjaan']);
             $pekerjaan = $sub->pekerjaan->fresh(['subPekerjaan']);
@@ -261,6 +270,13 @@ class ChecklistProyekController extends Controller
 
             $inovasi->sinkronkanStatusDariPekerjaan();
         });
+
+        // SCRUM-19: catat progres ke riwayat aktivitas kolaborasi
+        RiwayatKolaborasi::catatProgres(
+            (int) $inovasi->id_proposal,
+            ($targetSelesai ? 'Menyelesaikan' : 'Membuka kembali') . ' pekerjaan "' . $pekerjaan->nama_pekerjaan . '".',
+            $inovasi->umkm->nama_usaha ?? null
+        );
 
         if ($request->expectsJson()) {
             $proposal = $inovasi->proposal->fresh(['detailPekerjaan.subPekerjaan']);
