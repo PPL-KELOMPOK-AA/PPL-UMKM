@@ -727,7 +727,8 @@
         <span>Kolaborasi</span>
     </a>
 
-    <a href="#riwayat" class="sidebar-link">
+    <a href="{{ route('pemerintah.riwayat.index') }}"
+       class="sidebar-link {{ request()->routeIs('pemerintah.riwayat.*') ? 'active' : '' }}">
         <i class="bi bi-clock-history"></i>
         <span>Riwayat Aktivitas</span>
     </a>

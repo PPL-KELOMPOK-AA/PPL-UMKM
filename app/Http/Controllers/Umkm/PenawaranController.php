@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Umkm;
 
 use App\Http\Controllers\Controller;
 use App\Models\PenawaranPendanaan;
+use App\Models\RiwayatKolaborasi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -72,7 +73,7 @@ public function store(Request $request, $id)
     }
 
     try {
-        DB::transaction(function () use ($id, $request) {
+        DB::transaction(function () use ($id, $request, $idUmkm) {
 
             $penawarans = PenawaranPendanaan::where('id_proposal', $id)
                 ->where('status', 'menunggu')
@@ -114,6 +115,31 @@ public function store(Request $request, $id)
                 ->update([
                     'status' => 'tidak_dipilih',
                 ]);
+
+            // SCRUM-19: catat ke riwayat aktivitas kolaborasi
+            $namaUmkm = DB::table('umkms')->where('id_UMKM', $idUmkm)->value('nama_usaha');
+
+            RiwayatKolaborasi::catat(
+                $penawaranTerpilih,
+                RiwayatKolaborasi::JENIS_DIPILIH,
+                'umkm',
+                $namaUmkm,
+                'Memilih penawaran ini dan menunggu tinjauan pemerintah.',
+                PenawaranPendanaan::STATUS_MENUNGGU,
+                PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH
+            );
+
+            foreach ($penawarans->where('id_penawaran', '!=', $penawaranTerpilih->id_penawaran) as $lain) {
+                RiwayatKolaborasi::catat(
+                    $lain,
+                    RiwayatKolaborasi::JENIS_TIDAK_DIPILIH,
+                    'sistem',
+                    null,
+                    'UMKM memilih penawaran investor lain untuk proposal yang sama.',
+                    PenawaranPendanaan::STATUS_MENUNGGU,
+                    PenawaranPendanaan::STATUS_TIDAK_DIPILIH
+                );
+            }
         });
 
     } catch (\Exception $e) {

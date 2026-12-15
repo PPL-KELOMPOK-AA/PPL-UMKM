@@ -21,6 +21,7 @@ use App\Http\Controllers\Pemerintah\VerifikasiController;
 use App\Http\Controllers\Pemerintah\VerifikasiUmkmController;
 use App\Http\Controllers\Pemerintah\DashboardController as PemerintahDashboardController;
 use App\Http\Controllers\Pemerintah\KolaborasiController as PemerintahKolaborasiController;
+use App\Http\Controllers\Pemerintah\RiwayatKolaborasiController as PemerintahRiwayatKolaborasiController;
 use App\Http\Controllers\Umkm\ProfilController as UmkmProfilController;
 use App\Http\Controllers\Umkm\ProposalController as UmkmProposalController;
 use Illuminate\Support\Facades\DB;
@@ -276,6 +277,10 @@ Route::prefix('pemerintah')->name('pemerintah.')->middleware('pemerintah')->grou
     Route::put('/kolaborasi/{id}/tinjau', [PemerintahKolaborasiController::class, 'tinjau'])
         ->whereNumber('id')
         ->name('kolaborasi.tinjau');
+
+    // Riwayat Aktivitas Kolaborasi (SCRUM-19)
+    Route::get('/riwayat', [PemerintahRiwayatKolaborasiController::class, 'index'])
+        ->name('riwayat.index');
 
     // Kelola Regulasi (FR-15 / SCRUM-21)
     Route::resource('regulasi', RegulasiController::class);
