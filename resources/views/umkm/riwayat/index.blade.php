@@ -61,14 +61,44 @@
     </div>
 
     {{-- Daftar Riwayat --}}
-    <div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white border-0 p-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-        <div class="card-header bg-white border-0 p-4">
-            <h5 class="fw-bold mb-1">Daftar Riwayat Pengajuan</h5>
-            <p class="text-muted small mb-0">
-                Menampilkan proposal dengan keputusan akhir pemerintah.
-            </p>
+            <div>
+                <h5 class="fw-bold mb-1">Daftar Riwayat Pengajuan</h5>
+                <p class="text-muted small mb-0">
+                    Menampilkan proposal dengan keputusan akhir pemerintah.
+                </p>
+            </div>
+
+            <form action="{{ route('umkm.riwayat.index') }}" method="GET">
+                <div class="d-flex align-items-center gap-2">
+                    <label for="status" class="small fw-semibold text-muted">
+                        Filter:
+                    </label>
+
+                    <select
+                        name="status"
+                        id="status"
+                        class="form-select form-select-sm"
+                        style="min-width: 160px;"
+                        onchange="this.form.submit()"
+                    >
+                        <option value="" {{ empty($status) ? 'selected' : '' }}>
+                            Semua Status
+                        </option>
+                        <option value="disetujui" {{ ($status ?? '') === 'disetujui' ? 'selected' : '' }}>
+                            Disetujui
+                        </option>
+                        <option value="ditolak" {{ ($status ?? '') === 'ditolak' ? 'selected' : '' }}>
+                            Ditolak
+                        </option>
+                    </select>
+                </div>
+            </form>
+
         </div>
+    </div>
 
         <div class="card-body p-4">
 

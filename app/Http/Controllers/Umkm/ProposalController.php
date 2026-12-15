@@ -49,26 +49,36 @@ class ProposalController extends Controller
     public function riwayat()
     {
         $idUmkm = (int) session('auth_id');
+        $status = request()->query('status');
 
-        $riwayatProposal = Proposal::with([
-            'penawaran' => function ($query) {
+        $statusDiizinkan = [
+            'disetujui' => PenawaranPendanaan::STATUS_DISETUJUI,
+            'ditolak' => PenawaranPendanaan::STATUS_DITOLAK,
+        ];
+
+        $query = Proposal::with([
+            'penawaran' => function ($query) use ($status, $statusDiizinkan) {
                 $query->with('investor')
-                ->whereIn('status', [
-                    PenawaranPendanaan::STATUS_DISETUJUI,
-                    PenawaranPendanaan::STATUS_DITOLAK,
-                ]);
-        },
-    ])
-        ->where('id_UMKM', $idUmkm)
-        ->whereHas('penawaran', function ($query) {
-            $query->whereIn('status', [
-                PenawaranPendanaan::STATUS_DISETUJUI,
-                PenawaranPendanaan::STATUS_DITOLAK,
-            ]);
-        })
-        ->orderByDesc('tanggal_pengajuan')
-        ->get();
+                    ->whereIn('status', array_values($statusDiizinkan));
 
-    return view('umkm.riwayat.index', compact('riwayatProposal'));
+                if (isset($statusDiizinkan[$status])) {
+                    $query->where('status', $statusDiizinkan[$status]);
+                }
+            },
+        ])
+            ->where('id_UMKM', $idUmkm)
+            ->whereHas('penawaran', function ($query) use ($status, $statusDiizinkan) {
+                $query->whereIn('status', array_values($statusDiizinkan));
+
+                if (isset($statusDiizinkan[$status])) {
+                    $query->where('status', $statusDiizinkan[$status]);
+                }
+            });
+
+        $riwayatProposal = $query
+            ->orderByDesc('tanggal_pengajuan')
+            ->get();
+
+        return view('umkm.riwayat.index', compact('riwayatProposal', 'status'));
     }
 }
