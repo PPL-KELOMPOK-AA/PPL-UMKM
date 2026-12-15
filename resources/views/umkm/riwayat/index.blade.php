@@ -82,8 +82,7 @@
                         id="status"
                         class="form-select form-select-sm"
                         style="min-width: 160px;"
-                        onchange="this.form.submit()"
-                    >
+                        onchange="this.form.submit()">
                         <option value="" {{ empty($status) ? 'selected' : '' }}>
                             Semua Status
                         </option>
@@ -100,108 +99,119 @@
         </div>
     </div>
 
-        <div class="card-body p-4">
+    <div class="card-body p-4">
 
-            @forelse ($riwayatProposal as $proposal)
+        @forelse ($riwayatProposal as $proposal)
 
-                <div class="border rounded-3 p-3 mb-3">
+        <div class="border rounded-3 p-3 mb-3">
 
-                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
 
-                        <div>
-                            <h6 class="fw-bold mb-2">
-                                {{ $proposal->judul }}
-                            </h6>
+                <div>
+                    <h6 class="fw-bold mb-2">
+                        {{ $proposal->judul }}
+                    </h6>
 
-                            <div class="text-muted small">
-                                <i class="bi bi-calendar3 me-1"></i>
-                                Diajukan:
-                                {{ \Carbon\Carbon::parse($proposal->tanggal_pengajuan)->format('d M Y') }}
-                            </div>
+                    <div class="text-muted small">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        Diajukan:
+                        {{ \Carbon\Carbon::parse($proposal->tanggal_pengajuan)->format('d M Y') }}
+                    </div>
 
-                            <div class="text-muted small mt-2">
-                                Dana yang diajukan:
-                                <strong class="text-dark">
-                                    Rp {{ number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}
-                                </strong>
-                            </div>
-                        </div>
+                    <div class="text-muted small mt-2">
+                        Dana yang diajukan:
+                        <strong class="text-dark">
+                            Rp {{ number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}
+                        </strong>
+                    </div>
+                </div>
 
-                        <div style="min-width: 260px; max-width: 360px;">
 
-                            @foreach ($proposal->penawaran as $penawaran)
+                <div class="mt-3">
+                    <a href="{{ route('umkm.riwayat.show', $proposal->id_proposal) }}"
+                        class="btn btn-outline-primary btn-sm rounded-3">
+                        <i class="bi bi-eye me-1"></i>
+                        Lihat Detail    
+                    </a>
+                </div>
+            </div>
 
-                                <div class="border rounded-3 p-3 mb-2">
+            <div style="min-width: 260px; max-width: 360px;">
 
-                                    @if ($penawaran->status === \App\Models\PenawaranPendanaan::STATUS_DISETUJUI)
-                                        <span class="badge bg-success mb-2">
-                                            <i class="bi bi-check-circle me-1"></i>
-                                            Disetujui Pemerintah
-                                        </span>
-                                    @elseif ($penawaran->status === \App\Models\PenawaranPendanaan::STATUS_DITOLAK)
-                                        <span class="badge bg-danger mb-2">
-                                            <i class="bi bi-x-circle me-1"></i>
-                                            Ditolak Pemerintah
-                                        </span>
-                                    @endif
 
-                                    <div class="small text-muted mb-2">
-                                        Investor:
-                                        <strong class="text-dark">
-                                            {{ $penawaran->investor->nama_investor ?? 'Tidak tersedia' }}
-                                        </strong>
-                                    </div>
+                @foreach ($proposal->penawaran as $penawaran)
 
-                                    <div class="small text-muted mb-2">
-                                        Dana penawaran:
-                                        <strong class="text-dark">
-                                            Rp {{ number_format($penawaran->jumlah_dana, 0, ',', '.') }}
-                                        </strong>
-                                    </div>
+                <div class="border rounded-3 p-3 mb-2">
 
-                                    <div class="small text-muted mb-2">
-                                        Tanggal keputusan:
-                                        <strong class="text-dark">
-                                            {{ $penawaran->ditinjau_pada ? $penawaran->ditinjau_pada->format('d M Y H:i') : 'Belum tersedia' }}
-                                        </strong>
-                                    </div>
+                    @if ($penawaran->status === \App\Models\PenawaranPendanaan::STATUS_DISETUJUI)
+                    <span class="badge bg-success mb-2">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Disetujui Pemerintah
+                    </span>
+                    @elseif ($penawaran->status === \App\Models\PenawaranPendanaan::STATUS_DITOLAK)
+                    <span class="badge bg-danger mb-2">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Ditolak Pemerintah
+                    </span>
+                    @endif
 
-                                    <div class="small text-muted">
-                                        Catatan pemerintah:
-                                        <p class="text-dark mb-0 mt-1">
-                                            {{ $penawaran->catatan_pemerintah ?: 'Tidak ada catatan.' }}
-                                        </p>
-                                    </div>
+                    <div class="small text-muted mb-2">
+                        Investor:
+                        <strong class="text-dark">
+                            {{ $penawaran->investor->nama_investor ?? 'Tidak tersedia' }}
+                        </strong>
+                    </div>
 
-                                </div>
+                    <div class="small text-muted mb-2">
+                        Dana penawaran:
+                        <strong class="text-dark">
+                            Rp {{ number_format($penawaran->jumlah_dana, 0, ',', '.') }}
+                        </strong>
+                    </div>
 
-                            @endforeach
+                    <div class="small text-muted mb-2">
+                        Tanggal keputusan:
+                        <strong class="text-dark">
+                            {{ $penawaran->ditinjau_pada ? $penawaran->ditinjau_pada->format('d M Y H:i') : 'Belum tersedia' }}
+                        </strong>
+                    </div>
 
-                        </div>
-
+                    <div class="small text-muted">
+                        Catatan pemerintah:
+                        <p class="text-dark mb-0 mt-1">
+                            {{ $penawaran->catatan_pemerintah ?: 'Tidak ada catatan.' }}
+                        </p>
                     </div>
 
                 </div>
 
-            @empty
+                @endforeach
 
-                <div class="text-center py-5">
-                    <i class="bi bi-clock-history text-secondary"
-                    style="font-size: 48px;"></i>
-
-                    <h5 class="fw-bold mt-3">
-                        Belum Ada Riwayat Pengajuan
-                    </h5>
-
-                    <p class="text-muted mb-0">
-                        Proposal yang telah disetujui atau ditolak pemerintah
-                        akan ditampilkan di halaman ini.
-                    </p>
-                </div>
-
-            @endforelse
+            </div>
 
         </div>
+
     </div>
 
-    @endsection
+    @empty
+
+    <div class="text-center py-5">
+        <i class="bi bi-clock-history text-secondary"
+            style="font-size: 48px;"></i>
+
+        <h5 class="fw-bold mt-3">
+            Belum Ada Riwayat Pengajuan
+        </h5>
+
+        <p class="text-muted mb-0">
+            Proposal yang telah disetujui atau ditolak pemerintah
+            akan ditampilkan di halaman ini.
+        </p>
+    </div>
+
+    @endforelse
+
+</div>
+</div>
+
+@endsection

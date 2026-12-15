@@ -153,7 +153,6 @@ Route::prefix('umkm')->name('umkm.')->group(function () {
     Route::delete('/inovasi/{id}/checklist/sub/{idSub}', [ChecklistProyekController::class, 'destroySubPekerjaan'])
         ->whereNumber(['id', 'idSub'])
         ->name('inovasi.checklist.sub.destroy');
-
 });
 
 // ========================================== PROPOSAL UMKM ==========================================
@@ -183,13 +182,17 @@ Route::prefix('umkm')->name('umkm.')->middleware('umkm.verified')->group(functio
     Route::get('/regulasi/{id}', [UmkmRegulasiController::class, 'show'])
         ->whereNumber('id')
         ->name('regulasi.show');
+
     // Infografis Progres Proyek
     Route::get('/infografis', [InfografisController::class, 'index'])
         ->name('infografis.index');
+
     // Riwayat Pengajuan Proposal
     Route::get('/riwayat', [UmkmProposalController::class, 'riwayat'])
         ->name('riwayat.index');
 
+    Route::get('/riwayat/{id}', [UmkmProposalController::class, 'showRiwayat'])
+        ->name('riwayat.show');
 });
 
 // ========================================== MENILAI DAN MEMBANDINGKAN UMKM ==========================================
@@ -201,7 +204,6 @@ Route::prefix('investor')->name('investor.')->group(function () {
 
     Route::post('/umkm-compare', [UmkmCompareController::class, 'compare'])
         ->name('umkm.compare');
-
 });
 
 // ========================================== PROPOSAL INVESTOR ==========================================
@@ -269,8 +271,8 @@ Route::prefix('pemerintah')->name('pemerintah.')->middleware('pemerintah')->grou
     // Pantau Kolaborasi (SCRUM-18)
     Route::get('/kolaborasi', [PemerintahKolaborasiController::class, 'index'])
         ->name('kolaborasi.index');
-        
-       // Tinjau Kesesuaian & Kepatuhan Kolaborasi (FR-16 / SCRUM-22)   
+
+    // Tinjau Kesesuaian & Kepatuhan Kolaborasi (FR-16 / SCRUM-22)   
     Route::get('/kolaborasi/{id}', [PemerintahKolaborasiController::class, 'show'])
         ->whereNumber('id')
         ->name('kolaborasi.show');

@@ -80,5 +80,28 @@ class ProposalController extends Controller
             ->get();
 
         return view('umkm.riwayat.index', compact('riwayatProposal', 'status'));
+        
+    }
+    
+    public function showRiwayat($id)
+    {
+        $statusFinal = [
+            PenawaranPendanaan::STATUS_DISETUJUI,
+            PenawaranPendanaan::STATUS_DITOLAK,
+        ];
+
+        $proposal = Proposal::with([
+            'penawaran' => function ($query) use ($statusFinal) {
+                $query->with('investor')
+                    ->whereIn('status', $statusFinal);
+            },
+        ])
+            ->where('id_UMKM', (int) session('auth_id'))
+            ->whereHas('penawaran', function ($query) use ($statusFinal) {
+                $query->whereIn('status', $statusFinal);
+            })
+            ->findOrFail($id);
+
+        return view('umkm.riwayat.show', compact('proposal'));
     }
 }
