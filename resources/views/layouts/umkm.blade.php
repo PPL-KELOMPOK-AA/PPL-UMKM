@@ -610,10 +610,10 @@
                 <span>Infografis Progres</span>
             </a>
 
-            <a href="#riwayat"
-               class="sidebar-link">
-                <i class="bi bi-clock-history"></i>
-                <span>Riwayat Inovasi</span>
+            <a href="{{ route('umkm.riwayat.index') }}"
+                class="sidebar-link {{ request()->routeIs('umkm.riwayat.*') ? 'active' : '' }}">
+                 <i class="bi bi-clock-history"></i>
+                 <span>Riwayat Inovasi</span>
             </a>
         </nav>
 

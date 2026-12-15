@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Umkm;
-
+use App\Models\PenawaranPendanaan;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Proposal;
@@ -44,5 +44,64 @@ class ProposalController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Proposal proyek berhasil diajukan!');
+    }
+
+    public function riwayat()
+    {
+        $idUmkm = (int) session('auth_id');
+        $status = request()->query('status');
+
+        $statusDiizinkan = [
+            'disetujui' => PenawaranPendanaan::STATUS_DISETUJUI,
+            'ditolak' => PenawaranPendanaan::STATUS_DITOLAK,
+        ];
+
+        $query = Proposal::with([
+            'penawaran' => function ($query) use ($status, $statusDiizinkan) {
+                $query->with('investor')
+                    ->whereIn('status', array_values($statusDiizinkan));
+
+                if (isset($statusDiizinkan[$status])) {
+                    $query->where('status', $statusDiizinkan[$status]);
+                }
+            },
+        ])
+            ->where('id_UMKM', $idUmkm)
+            ->whereHas('penawaran', function ($query) use ($status, $statusDiizinkan) {
+                $query->whereIn('status', array_values($statusDiizinkan));
+
+                if (isset($statusDiizinkan[$status])) {
+                    $query->where('status', $statusDiizinkan[$status]);
+                }
+            });
+
+        $riwayatProposal = $query
+            ->orderByDesc('tanggal_pengajuan')
+            ->get();
+
+        return view('umkm.riwayat.index', compact('riwayatProposal', 'status'));
+        
+    }
+    
+    public function showRiwayat($id)
+    {
+        $statusFinal = [
+            PenawaranPendanaan::STATUS_DISETUJUI,
+            PenawaranPendanaan::STATUS_DITOLAK,
+        ];
+
+        $proposal = Proposal::with([
+            'penawaran' => function ($query) use ($statusFinal) {
+                $query->with('investor')
+                    ->whereIn('status', $statusFinal);
+            },
+        ])
+            ->where('id_UMKM', (int) session('auth_id'))
+            ->whereHas('penawaran', function ($query) use ($statusFinal) {
+                $query->whereIn('status', $statusFinal);
+            })
+            ->findOrFail($id);
+
+        return view('umkm.riwayat.show', compact('proposal'));
     }
 }
