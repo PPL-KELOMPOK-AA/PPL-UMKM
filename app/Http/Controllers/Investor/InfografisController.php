@@ -1,16 +1,27 @@
 <?php
-
 namespace App\Http\Controllers\Investor;
-
 use App\Http\Controllers\Controller;
 use App\Models\PenawaranPendanaan;
 use App\Models\Proposal;
 
+use Illuminate\Database\Eloquent\Builder;
 class InfografisController extends Controller
 {
     /**
      * Menampilkan daftar infografis seluruh proyek yang sedang berjalan milik investor (view-only).
      */
+    private function queryProposalInvestor(int $idInvestor): Builder
+    {
+        return Proposal::with([
+            'umkm',
+            'penawaranDisetujui.investor',
+            'detailPekerjaan.subPekerjaan',
+        ])->whereHas('penawaran', function ($query) use ($idInvestor) {
+            $query->where('id_investor', $idInvestor)
+                ->where('status', PenawaranPendanaan::STATUS_DISETUJUI);
+        });
+    }
+
     public function index()
     {
         if (session('auth_role') !== 'investor') {
@@ -19,15 +30,7 @@ class InfografisController extends Controller
 
         $idInvestor = (int) session('auth_id');
 
-        $proposals = Proposal::with([
-            'umkm',
-            'penawaranDisetujui.investor',
-            'detailPekerjaan.subPekerjaan',
-        ])
-            ->whereHas('penawaran', function ($query) use ($idInvestor) {
-                $query->where('id_investor', $idInvestor)
-                    ->where('status', PenawaranPendanaan::STATUS_DISETUJUI);
-            })
+        $proposals = $this->queryProposalInvestor($idInvestor)
             ->orderByDesc('created_at')
             ->get();
 
@@ -45,16 +48,8 @@ class InfografisController extends Controller
 
         $idInvestor = (int) session('auth_id');
 
-        $proposal = Proposal::with([
-            'umkm',
-            'penawaranDisetujui.investor',
-            'detailPekerjaan.subPekerjaan',
-        ])
+        $proposal = $this->queryProposalInvestor($idInvestor)
             ->where('id_proposal', $id)
-            ->whereHas('penawaran', function ($query) use ($idInvestor) {
-                $query->where('id_investor', $idInvestor)
-                    ->where('status', PenawaranPendanaan::STATUS_DISETUJUI);
-            })
             ->firstOrFail();
 
         return view('investor.infografis.show', compact('proposal'));
