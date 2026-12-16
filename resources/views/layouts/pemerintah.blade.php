@@ -692,16 +692,17 @@
 
 <nav class="sidebar-menu">
     
-    <a href="{{ route('pemerintah.regulasi.index') }}"
-       class="sidebar-link {{ request()->routeIs('pemerintah.regulasi.*') ? 'active' : '' }}">
-        <i class="bi bi-file-earmark-text"></i>
-        <span>Kelola Regulasi</span>
-    </a>
-
+    
     <a href="{{ route('pemerintah.dashboard') }}"
        class="sidebar-link {{ request()->routeIs('pemerintah.dashboard') ? 'active' : '' }}">
         <i class="bi bi-grid-1x2"></i>
         <span>Dashboard</span>
+    </a>
+
+    <a href="{{ route('pemerintah.regulasi.index') }}"
+       class="sidebar-link {{ request()->routeIs('pemerintah.regulasi.*') ? 'active' : '' }}">
+        <i class="bi bi-file-earmark-text"></i>
+        <span>Kelola Regulasi</span>
     </a>
 
     <a href="{{ route('pemerintah.verifikasi.investor.index') }}"
@@ -714,11 +715,6 @@
        class="sidebar-link {{ request()->routeIs('pemerintah.umkm.*') ? 'active' : '' }}">
         <i class="bi bi-person-check"></i>
         <span>Verifikasi UMKM</span>
-    </a>
-
-    <a href="#inovasi" class="sidebar-link">
-        <i class="bi bi-lightbulb"></i>
-        <span>Data Inovasi</span>
     </a>
 
     <a href="{{ route('pemerintah.kolaborasi.index') }}"
