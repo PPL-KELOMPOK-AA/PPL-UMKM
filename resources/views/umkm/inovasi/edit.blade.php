@@ -13,8 +13,8 @@
     <div class="card-body p-4">
 
         <form action="{{ route('umkm.inovasi.update', $inovasi->id_inovasi) }}"
-                method="POST"
-                enctype="multipart/form-data">
+            method="POST"
+            enctype="multipart/form-data">
 
             @csrf
             @method('PUT')
@@ -44,63 +44,72 @@
                     rows="4"
                     placeholder="Jelaskan inovasi yang kamu kembangkan">{{ old('deskripsi', $inovasi->deskripsi) }}</textarea>
             </div>
-            
+
             <div class="mb-3">
                 <label class="form-label">Gambar Inovasi</label>
 
                 @if($inovasi->gambar)
-                    <div class="mb-2">
-                        <img src="{{ asset('storage/' . $inovasi->gambar) }}"
-                            alt="Gambar Inovasi"
-                            style="width: 150px; height: 120px; object-fit: cover;"
-                            class="rounded">
-                    </div>
+                <div class="mb-2">
+                    <img src="{{ asset('storage/' . $inovasi->gambar) }}"
+                        alt="Gambar Inovasi"
+                        style="width: 150px; height: 120px; object-fit: cover;"
+                        class="rounded">
+                </div>
                 @endif
 
                 <input type="file"
                     name="gambar"
                     class="form-control"
-                    accept="image/jpeg,image/png,image/jpg,image/webp">
+                    accept=".jpg,.jpeg,.png,.webp"
+                    onchange="validasiFormatGambar(this)">
 
                 <small class="text-muted">
-                    Kosongkan jika tidak ingin mengganti gambar. Format JPG, JPEG, PNG, atau WEBP.
+                    Kosongkan jika tidak ingin mengganti gambar.
+                    Format JPG, JPEG, PNG, atau WEBP.
                 </small>
+
+                <div id="pesan-format" class="text-danger small mt-1"></div>
+
+                @error('gambar')
+                <div class="text-danger small mt-1">{{ $message }}</div>
+                @enderror
             </div>
-
-            <div class="mb-3">
-                <label class="form-label">Status Inovasi</label>
-                <select name="status" class="form-select">
-                    <option value="">Pilih Status</option>
-
-                    <option value="Selesai"
-                        {{ old('status', $inovasi->status) == 'Selesai' ? 'selected' : '' }}>
-                        Selesai
-                    </option>
-
-                    <option value="Berjalan"
-                        {{ old('status', $inovasi->status) == 'Berjalan' ? 'selected' : '' }}>
-                        Berjalan
-                    </option>
-
-                    <option value="Rencana"
-                        {{ old('status', $inovasi->status) == 'Rencana' ? 'selected' : '' }}>
-                        Rencana
-                    </option>
-                </select>
-            </div>
-
-            <div class="d-flex gap-2 justify-content-end mt-4">
-                <a href="{{ route('umkm.inovasi.index') }}"
-                    class="btn btn-light">
-                    Batal
-                </a>
-
-                <button type="submit" class="btn btn-primary">
-                    Simpan Perubahan
-                </button>
-            </div>
-
-        </form>
     </div>
+
+    <div class="mb-3">
+        <label class="form-label">Status Inovasi</label>
+        <select name="status" class="form-select">
+            <option value="">Pilih Status</option>
+
+            <option value="Selesai"
+                {{ old('status', $inovasi->status) == 'Selesai' ? 'selected' : '' }}>
+                Selesai
+            </option>
+
+            <option value="Berjalan"
+                {{ old('status', $inovasi->status) == 'Berjalan' ? 'selected' : '' }}>
+                Berjalan
+            </option>
+
+            <option value="Rencana"
+                {{ old('status', $inovasi->status) == 'Rencana' ? 'selected' : '' }}>
+                Rencana
+            </option>
+        </select>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end mt-4">
+        <a href="{{ route('umkm.inovasi.index') }}"
+            class="btn btn-light">
+            Batal
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+            Simpan Perubahan
+        </button>
+    </div>
+
+    </form>
+</div>
 </div>
 @endsection

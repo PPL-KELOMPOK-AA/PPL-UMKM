@@ -1,4 +1,3 @@
-
 @extends('layouts.umkm')
 
 @section('title', 'Tambah Inovasi')
@@ -35,10 +34,16 @@
                     class="form-control" rows="4"
                     placeholder="Jelaskan inovasi yang kamu kembangkan"></textarea>
             </div>
-                <div class="mb-3">
+            <div class="mb-3">
                 <label class="form-label">Gambar Inovasi</label>
                 <input type="file" name="gambar" class="form-control"
                     accept="image/jpeg,image/png,image/jpg,image/webp">
+                    
+                @error('gambar')
+                <div class="text-danger small mt-1">
+                    Format gambar tidak valid. Gunakan JPG, JPEG, PNG, atau WEBP (maksimal 2 MB).
+                </div>
+                @enderror
 
                 <small class="text-muted">
                     Format gambar: JPG, JPEG, PNG, atau WEBP.
