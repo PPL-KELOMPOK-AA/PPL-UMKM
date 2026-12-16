@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Pemerintah;
 
 use App\Http\Controllers\Controller;
-use App\Models\Inovasi;
-use App\Models\KerjaSamaPendanaan;
+use App\Http\Requests\Pemerintah\TinjauanKolaborasiRequest;
 use App\Models\PenawaranPendanaan;
 use App\Models\Regulasi;
 use App\Models\RiwayatKolaborasi;
+use App\Services\Pemerintah\TinjauanKolaborasiService;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * SCRUM-18 & SCRUM-22: memantau daftar kolaborasi serta meninjau kesesuaian/kepatuhan kolaborasi UMKM - investor.
@@ -74,82 +73,18 @@ class KolaborasiController extends Controller
     /**
      * Memproses keputusan tinjauan kesesuaian & kepatuhan kolaborasi oleh pemerintah.
      */
-    public function tinjau(Request $request, $id)
-    {
+    public function tinjau(
+        TinjauanKolaborasiRequest $request,
+        $id,
+        TinjauanKolaborasiService $tinjauanService
+    ) {
         $penawaran = PenawaranPendanaan::with('proposal')->findOrFail($id);
 
-        $request->validate([
-            'status' => [
-                'required',
-                Rule::in([
-                    PenawaranPendanaan::STATUS_DISETUJUI,
-                    PenawaranPendanaan::STATUS_REVISI,
-                    PenawaranPendanaan::STATUS_DITOLAK,
-                ]),
-            ],
-            'catatan_pemerintah' => [
-                Rule::requiredIf(in_array($request->status, [
-                    PenawaranPendanaan::STATUS_REVISI,
-                    PenawaranPendanaan::STATUS_DITOLAK,
-                ], true)),
-                'nullable',
-                'string',
-                'max:1000',
-            ],
-            'regulasi_terpenuhi'   => ['nullable', 'array'],
-            'regulasi_terpenuhi.*' => ['integer', 'exists:regulasis,id_regulasi'],
-        ], [
-            'catatan_pemerintah.required' => 'Catatan atau alasan wajib diisi apabila status Revisi atau Ditolak.',
-        ]);
-
-        $statusSebelum = $penawaran->status;
-
-        $penawaran->status = $request->status;
-        $penawaran->catatan_pemerintah = $request->catatan_pemerintah;
-        $penawaran->regulasi_terpenuhi = array_values(
-            array_map('intval', $request->input('regulasi_terpenuhi', []))
-        );
-        $penawaran->ditinjau_pada = now();
-        $penawaran->ditinjau_oleh = session('auth_username');
-        $penawaran->save();
-
-        // SCRUM-19: catat keputusan tinjauan ke riwayat aktivitas kolaborasi
-        RiwayatKolaborasi::catat(
+        $pesan = $tinjauanService->prosesTinjauan(
             $penawaran,
-            match ($request->status) {
-                PenawaranPendanaan::STATUS_DISETUJUI => RiwayatKolaborasi::JENIS_DISETUJUI,
-                PenawaranPendanaan::STATUS_REVISI    => RiwayatKolaborasi::JENIS_REVISI,
-                default                              => RiwayatKolaborasi::JENIS_DITOLAK,
-            },
-            'pemerintah',
-            session('auth_username'),
-            $request->catatan_pemerintah ?: 'Kolaborasi dinyatakan patuh terhadap regulasi dan disetujui.',
-            $statusSebelum,
-            $request->status
+            $request->validated(),
+            session('auth_username')
         );
-
-        // Jika disetujui (Patuh), catat ke kerja_sama_pendanaans dan masukkan identitas proyek ke Inovasi Saya milik UMKM
-        if ($request->status === PenawaranPendanaan::STATUS_DISETUJUI && $penawaran->proposal) {
-            KerjaSamaPendanaan::firstOrCreate(
-                [
-                    'id_investor' => $penawaran->id_investor,
-                    'id_UMKM'     => $penawaran->proposal->id_UMKM,
-                ],
-                [
-                    'dana_disepakati' => $penawaran->jumlah_dana,
-                    'tanggal_mulai'   => now()->toDateString(),
-                    'tanggal_selesai' => now()->addMonths(6)->toDateString(),
-                ]
-            );
-
-            Inovasi::buatDariProposalDisetujui($penawaran->proposal);
-        }
-
-        $pesan = match ($request->status) {
-            PenawaranPendanaan::STATUS_DISETUJUI => 'Kolaborasi dinyatakan Patuh dan Disetujui untuk berjalan.',
-            PenawaranPendanaan::STATUS_REVISI    => 'Kolaborasi dikembalikan dengan status Perlu Revisi.',
-            default                              => 'Kolaborasi ditolak karena belum memenuhi ketentuan.',
-        };
 
         return redirect()->route('pemerintah.kolaborasi.index')
             ->with('success', $pesan);
