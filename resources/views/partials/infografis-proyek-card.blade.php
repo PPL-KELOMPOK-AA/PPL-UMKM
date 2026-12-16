@@ -358,6 +358,7 @@
                     @empty
                         <p class="text-muted small mb-0">Tidak ada pekerjaan yang belum dikerjakan.</p>
                     @endforelse
+                    
                 </div>
             </div>
         </div>
