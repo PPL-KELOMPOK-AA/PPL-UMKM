@@ -361,9 +361,7 @@
                     </p>
 
                     @endforelse
-
                 </div>
-
             </div>
 
             @empty
@@ -383,9 +381,6 @@
             @endforelse
 
         </div>
-
     </div>
-
 </div>
-
 @endsection
