@@ -35,13 +35,13 @@
 
     <div class="row g-4">
         {{-- KOLOM KIRI: ISI LENGKAP KETENTUAN --}}
-        <div class="col-lg-8">
+        <div class="col-lg-8" style="min-width: 0;">
             <div class="dashboard-card p-4 mb-4">
                 <h5 class="fw-bold mb-3" style="color: var(--navy);">
                     <i class="bi bi-file-earmark-text me-2 text-primary"></i>Uraian Butir Regulasi
                 </h5>
-                <div class="p-3 bg-light rounded"
-                    style="border-left: 4px solid var(--navy); line-height: 1.8; font-size: 14px; color: #2c3e50;">
+                <div class="p-3 bg-light rounded text-break"
+                    style="border-left: 4px solid var(--navy); line-height: 1.8; font-size: 14px; color: #2c3e50; overflow-wrap: anywhere; word-break: break-word;">
                     {{ $regulasi->deskripsi }}
                 </div>
             </div>
