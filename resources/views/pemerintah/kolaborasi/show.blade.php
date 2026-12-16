@@ -198,5 +198,4 @@
 
 {{-- SCRUM-19: linimasa aktivitas kolaborasi ini --}}
 @include('pemerintah.riwayat._timeline', ['riwayat' => $riwayat])
-
 @endsection
