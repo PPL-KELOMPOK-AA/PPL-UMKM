@@ -258,7 +258,6 @@
         @endif
     </div>
 @endif
-
 <div class="mt-4">
     {{ $proposals->links() }}
 </div>
