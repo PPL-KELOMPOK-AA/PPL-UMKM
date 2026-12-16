@@ -206,5 +206,4 @@
             </table>
         </div>
     </div>
-
 @endsection
