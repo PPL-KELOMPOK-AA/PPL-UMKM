@@ -154,7 +154,7 @@
                 <div>
                     <span class="text-muted d-block">Pendanaan Disetujui</span>
                     <strong class="text-success">
-                        Rp {{ number_format($proposal->penawaranDisetujui->jumlah_dana ?? $proposal->dana_dibutuhkan, 0, ',', '.') }}
+                        Rp{{number_format($proposal->penawaranDisetujui->jumlah_dana ?? $proposal->dana_dibutuhkan, 0, ',', '.') }}
                     </strong>
                 </div>
             </div>

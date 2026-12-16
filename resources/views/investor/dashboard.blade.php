@@ -173,7 +173,7 @@
                             </td>
                             <td>{{ $proposal->umkm->nama_usaha ?? '-' }}</td>
                             <td class="fw-semibold" style="color: var(--navy);">
-                                Rp {{ number_format($inv->jumlah_dana, 0, ',', '.') }}
+                                Rp{{number_format($inv->jumlah_dana, 0, ',', '.') }}
                             </td>
                             <td>
                                 <span class="status-badge">Berjalan</span>
@@ -205,7 +205,6 @@
                 </tbody>
             </table>
         </div>
-
     </div>
 
 @endsection

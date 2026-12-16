@@ -104,7 +104,7 @@
                 <div class="pn-foot">
                     <div>
                         <div class="pn-label">Dana yang kamu tawarkan</div>
-                        <div class="pn-dana">Rp {{ number_format($pn->jumlah_dana, 0, ',', '.') }}</div>
+                        <div class="pn-dana">Rp{{number_format($pn->jumlah_dana, 0, ',', '.') }}</div>
                     </div>
 
                     <div class="pn-actions">

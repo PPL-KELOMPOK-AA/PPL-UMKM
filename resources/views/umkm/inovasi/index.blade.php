@@ -145,7 +145,7 @@
                                     </div>
                                     <div class="d-flex justify-content-between text-muted mb-2">
                                         <span>Dana Disepakati:</span>
-                                        <strong class="text-success">Rp {{ number_format($penawaranSetuju->jumlah_dana, 0, ',', '.') }}</strong>
+                                        <strong class="text-success">Rp{{number_format($penawaranSetuju->jumlah_dana, 0, ',', '.') }}</strong>
                                     </div>
                                 @endif
 
@@ -302,7 +302,7 @@
 
                         <p class="mb-1">
                             <strong>Jumlah dana:</strong>
-                            Rp {{ number_format($penawaran->jumlah_dana, 0, ',', '.') }}
+                            Rp{{number_format($penawaran->jumlah_dana, 0, ',', '.') }}
                         </p>
 
                         <p class="mb-1">

@@ -62,7 +62,7 @@
                 <label for="jumlah_dana">Jumlah dana (Rp)</label>
                 <input type="number" id="jumlah_dana" name="jumlah_dana" min="1"
                        value="{{ old('jumlah_dana', (int) $proposal->dana_dibutuhkan) }}" required>
-                <div class="hint">Dana tersedia kamu Rp {{ number_format($danaInvestor, 0, ',', '.') }}</div>
+                <div class="hint">Dana tersedia kamu Rp{{number_format($danaInvestor, 0, ',', '.') }}</div>
                 @error('jumlah_dana') <div class="err">{{ $message }}</div> @enderror
             </div>
 
@@ -88,7 +88,7 @@
                 <div style="margin: 4px 0 16px; color: var(--navy); font-weight: 600;">{{ $proposal->judul }}</div>
 
                 <div class="sum-label">Dana dibutuhkan</div>
-                <div class="sum-dana">Rp {{ number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}</div>
+                <div class="sum-dana">Rp{{number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}</div>
 
                 <a href="{{ route('investor.proposal.show', $proposal->id_proposal) }}" class="btn-batal">Batal</a>
             </div>

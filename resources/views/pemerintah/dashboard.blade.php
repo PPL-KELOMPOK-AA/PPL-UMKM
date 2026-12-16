@@ -26,7 +26,7 @@
                 <span class="stat-label">Total UMKM</span>
                 <div class="stat-icon"><i class="bi bi-shop"></i></div>
             </div>
-            <h3 class="stat-value">{{ number_format($totalUmkm, 0, ',', '.') }}</h3>
+            <h3 class="stat-value">{{number_format($totalUmkm, 0, ',', '.') }}</h3>
             <p class="stat-description">
                 {{ $umkmTerverifikasi }} terverifikasi &middot; {{ $umkmMenunggu }} menunggu verifikasi.
             </p>
@@ -39,7 +39,7 @@
                 <span class="stat-label">Total Inovasi</span>
                 <div class="stat-icon"><i class="bi bi-lightbulb"></i></div>
             </div>
-            <h3 class="stat-value">{{ number_format($totalInovasi, 0, ',', '.') }}</h3>
+            <h3 class="stat-value">{{number_format($totalInovasi, 0, ',', '.') }}</h3>
             <p class="stat-description">
                 {{ $inovasiPerStatus['Berjalan'] ?? 0 }} berjalan &middot;
                 {{ $inovasiPerStatus['Selesai'] ?? 0 }} selesai &middot;
@@ -54,7 +54,7 @@
                 <span class="stat-label">Kolaborasi Berjalan</span>
                 <div class="stat-icon"><i class="bi bi-people"></i></div>
             </div>
-            <h3 class="stat-value">{{ number_format($kolaborasiBerjalan, 0, ',', '.') }}</h3>
+            <h3 class="stat-value">{{number_format($kolaborasiBerjalan, 0, ',', '.') }}</h3>
             <p class="stat-description">
                 Kerja sama UMKM dan investor yang sudah disetujui pemerintah.
             </p>
@@ -79,7 +79,7 @@
                 <span class="stat-label">Penawaran Masuk</span>
                 <div class="stat-icon"><i class="bi bi-inbox"></i></div>
             </div>
-            <h3 class="stat-value">{{ number_format($penawaranMasuk, 0, ',', '.') }}</h3>
+            <h3 class="stat-value">{{number_format($penawaranMasuk, 0, ',', '.') }}</h3>
             <p class="stat-description">Menunggu dipilih UMKM.</p>
         </div>
     </div>
@@ -90,7 +90,7 @@
                 <span class="stat-label">Menunggu Tinjauan</span>
                 <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
             </div>
-            <h3 class="stat-value">{{ number_format($menungguTinjauan, 0, ',', '.') }}</h3>
+            <h3 class="stat-value">{{number_format($menungguTinjauan, 0, ',', '.') }}</h3>
             <p class="stat-description">UMKM sudah memilih, menunggu tinjauan pemerintah.</p>
         </div>
     </div>
@@ -101,7 +101,7 @@
                 <span class="stat-label">Disetujui</span>
                 <div class="stat-icon"><i class="bi bi-patch-check"></i></div>
             </div>
-            <h3 class="stat-value">{{ number_format($kolaborasiBerjalan, 0, ',', '.') }}</h3>
+            <h3 class="stat-value">{{number_format($kolaborasiBerjalan, 0, ',', '.') }}</h3>
             <p class="stat-description">Kolaborasi yang telah berjalan.</p>
         </div>
     </div>
@@ -112,7 +112,7 @@
                 <span class="stat-label">Dana Disepakati</span>
                 <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
             </div>
-            <h3 class="stat-value" title="Rp {{ number_format($danaDisepakati, 0, ',', '.') }}">{{ $danaRingkas }}</h3>
+            <h3 class="stat-value" title="Rp{{number_format($danaDisepakati, 0, ',', '.') }}">{{ $danaRingkas }}</h3>
             <p class="stat-description">Total dana pada kolaborasi yang disetujui.</p>
         </div>
     </div>
@@ -123,7 +123,7 @@
 <div class="dashboard-card" style="margin-top: 16px; padding: 20px;">
     <div class="d-flex justify-content-between align-items-center mb-2">
         <strong style="font-size: 13px;">Distribusi Status Penawaran</strong>
-        <span class="text-muted" style="font-size: 12px;">{{ number_format($totalPenawaran, 0, ',', '.') }} penawaran</span>
+        <span class="text-muted" style="font-size: 12px;">{{number_format($totalPenawaran, 0, ',', '.') }} penawaran</span>
     </div>
 
     @if($totalPenawaran > 0)
@@ -236,7 +236,7 @@
                         <td>{{ $k->proposal->umkm->nama_usaha ?? '-' }}</td>
                         <td>{{ $k->investor->nama_investor ?? '-' }}</td>
                         <td>{{ $k->proposal->judul ?? '-' }}</td>
-                        <td>Rp {{ number_format($k->jumlah_dana, 0, ',', '.') }}</td>
+                        <td>Rp{{number_format($k->jumlah_dana, 0, ',', '.') }}</td>
                         <td><span class="status-badge {{ $k->status_badge }}">{{ $k->status_label }}</span></td>
                     </tr>
                 @empty

@@ -73,12 +73,12 @@
                         </tr>
                         <tr class="border-bottom">
                             <td class="text-muted py-2">Kebutuhan Proposal</td>
-                            <td class="py-2">Rp {{ number_format($penawaran->proposal->dana_dibutuhkan ?? 0, 0, ',', '.') }}</td>
+                            <td class="py-2">Rp{{number_format($penawaran->proposal->dana_dibutuhkan ?? 0, 0, ',', '.') }}</td>
                         </tr>
                         <tr class="border-bottom">
                             <td class="text-muted py-2">Dana Ditawarkan</td>
                             <td class="py-2 fs-5 fw-bold text-success">
-                                Rp {{ number_format($penawaran->jumlah_dana, 0, ',', '.') }}
+                                Rp{{number_format($penawaran->jumlah_dana, 0, ',', '.') }}
                             </td>
                         </tr>
                         <tr class="border-bottom">
