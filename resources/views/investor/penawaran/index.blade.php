@@ -133,5 +133,4 @@
         Kamu belum mengajukan penawaran apa pun.
     </div>
 @endif
-
 @endsection
