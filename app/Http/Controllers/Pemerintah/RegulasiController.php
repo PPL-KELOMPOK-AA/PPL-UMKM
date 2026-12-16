@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Pemerintah;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pemerintah\RegulasiRequest;
 use App\Models\Regulasi;
-use Illuminate\Http\Request;
 
 class RegulasiController extends Controller
 {
@@ -39,21 +39,9 @@ class RegulasiController extends Controller
     /**
      * Menyimpan data regulasi baru ke database.
      */
-    public function store(Request $request)
+    public function store(RegulasiRequest $request)
     {
-        $request->validate([
-            'judul'           => 'required|string|max:255',
-            'jenis_regulasi'  => 'required|string|max:255',
-            'deskripsi'       => 'required|string|max:255',
-            'tanggal_berlaku' => 'required|date',
-        ]);
-
-        Regulasi::create([
-            'judul'           => $request->judul,
-            'jenis_regulasi'  => $request->jenis_regulasi,
-            'deskripsi'       => $request->deskripsi,
-            'tanggal_berlaku' => $request->tanggal_berlaku,
-        ]);
+        Regulasi::create($request->validated());
 
         return redirect()->route('pemerintah.regulasi.index')
             ->with('success', 'Regulasi baru berhasil ditambahkan.');
@@ -72,31 +60,16 @@ class RegulasiController extends Controller
     /**
      * Memperbarui data regulasi.
      */
-    public function update(Request $request, $id)
+    public function update(RegulasiRequest $request, $id)
     {
-        $request->validate([
-            'judul'           => 'required|string|max:255',
-            'jenis_regulasi'  => 'required|string|max:255',
-            'deskripsi'       => 'required|string|max:255',
-            'tanggal_berlaku' => 'required|date',
-        ]);
-
         $regulasi = Regulasi::findOrFail($id);
-        $regulasi->update([
-            'judul'           => $request->judul,
-            'jenis_regulasi'  => $request->jenis_regulasi,
-            'deskripsi'       => $request->deskripsi,
-            'tanggal_berlaku' => $request->tanggal_berlaku,
-        ]);
+        $regulasi->update($request->validated());
 
         return redirect()->route('pemerintah.regulasi.index')
             ->with('success', 'Regulasi berhasil diperbarui.');
     }
 
     /**
-     * Menghapus regulasi.
-     */
-        /**
      * Menghapus regulasi (hanya jika belum digunakan pada progres/kepatuhan proyek).
      */
     public function destroy($id)

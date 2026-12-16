@@ -66,19 +66,19 @@
                 </h6>
 
                 <div class="mb-3">
-                    <label class="text-muted small d-block">ID Regulasi</label>
+                    <span class="text-muted small d-block">ID Regulasi</span>
                     <span class="fw-bold text-dark">#REG-{{ str_pad($regulasi->id_regulasi, 4, '0', STR_PAD_LEFT) }}</span>
                 </div>
 
                 <div class="mb-3">
-                    <label class="text-muted small d-block">Kategori / Jenis</label>
+                    <span class="text-muted small d-block">Kategori / Jenis</span>
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
                         {{ $regulasi->jenis_regulasi }}
                     </span>
                 </div>
 
                 <div class="mb-3">
-                    <label class="text-muted small d-block">Tanggal Mulai Berlaku</label>
+                    <span class="text-muted small d-block">Tanggal Mulai Berlaku</span>
                     <span class="fw-semibold text-dark">
                         <i class="bi bi-calendar-event me-1 text-muted"></i>
                         {{ $regulasi->tanggal_berlaku ? \Carbon\Carbon::parse($regulasi->tanggal_berlaku)->translatedFormat('d F Y') : '-' }}
@@ -86,7 +86,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="text-muted small d-block">Waktu Dibuat</label>
+                    <span class="text-muted small d-block">Waktu Dibuat</span>
                     <span class="text-muted small">
                         <i class="bi bi-clock me-1"></i>
                         {{ $regulasi->created_at ? $regulasi->created_at->translatedFormat('d M Y, H:i') : '-' }}

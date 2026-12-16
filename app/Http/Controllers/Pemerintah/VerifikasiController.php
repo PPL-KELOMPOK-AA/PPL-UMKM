@@ -54,11 +54,11 @@ class VerifikasiController extends Controller
         $investor->status_verifikasi = $request->status_verifikasi;
         $investor->save();
 
-        $pesan = $request->status_verifikasi === 'Terverifikasi'
-            ? 'Profil investor "' . $investor->nama_investor . '" berhasil disetujui (Terverifikasi).'
-            : ($request->status_verifikasi === 'Ditolak'
-                ? 'Profil investor "' . $investor->nama_investor . '" telah ditolak.'
-                : 'Status verifikasi investor "' . $investor->nama_investor . '" dikembalikan ke Menunggu.');
+        $pesan = match ($request->status_verifikasi) {
+            'Terverifikasi' => 'Profil investor "' . $investor->nama_investor . '" berhasil disetujui (Terverifikasi).',
+            'Ditolak'       => 'Profil investor "' . $investor->nama_investor . '" telah ditolak.',
+            default         => 'Status verifikasi investor "' . $investor->nama_investor . '" dikembalikan ke Menunggu.',
+        };
 
         return redirect()->route('pemerintah.verifikasi.investor.index')
             ->with('success', $pesan);
