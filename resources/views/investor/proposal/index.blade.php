@@ -262,5 +262,4 @@
 <div class="mt-4">
     {{ $proposals->links() }}
 </div>
-
 @endsection
