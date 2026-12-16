@@ -115,7 +115,7 @@
                             </span>
                         </td>
                         <td>
-                            <strong>Rp {{ number_format($investor->dana_tersedia, 0, ',', '.') }}</strong>
+                            <strong>Rp{{number_format($investor->dana_tersedia, 0, ',', '.') }}</strong>
                         </td>
                         <td>
                             @if($investor->status_verifikasi === 'Terverifikasi')

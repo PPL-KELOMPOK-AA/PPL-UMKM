@@ -20,7 +20,7 @@
 
         <p>
             <strong>Dana dibutuhkan:</strong>
-            Rp {{ number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}
+            Rp{{number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}
         </p>
     </div>
 </div>
@@ -62,7 +62,7 @@
 
                                 <p class="mb-1">
                                     <strong>Jumlah dana:</strong>
-                                    Rp {{ number_format($penawaran->jumlah_dana, 0, ',', '.') }}
+                                    Rp{{number_format($penawaran->jumlah_dana, 0, ',', '.') }}
                                 </p>
 
                                 <p class="mb-1">

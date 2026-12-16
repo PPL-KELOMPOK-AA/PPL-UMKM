@@ -81,7 +81,7 @@
                     <tr class="border-bottom">
                         <td class="text-muted py-3">Dana Tersedia (Alokasi)</td>
                         <td class="py-3 fs-5 fw-bold text-success">
-                            Rp {{ number_format($investor->dana_tersedia, 0, ',', '.') }}
+                            Rp{{number_format($investor->dana_tersedia, 0, ',', '.') }}
                         </td>
                     </tr>
                     <tr>

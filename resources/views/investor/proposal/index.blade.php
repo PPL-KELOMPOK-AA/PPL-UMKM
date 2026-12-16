@@ -199,7 +199,7 @@
 </form>
 
 <div class="result-info">
-    {{ $proposals->total() }} proposal ditemukan. Dana tersedia kamu Rp {{ number_format($danaInvestor, 0, ',', '.') }}
+    {{ $proposals->total() }} proposal ditemukan. Dana tersedia kamu Rp{{number_format($danaInvestor, 0, ',', '.') }}
 </div>
 
 
@@ -231,7 +231,7 @@
         <div class="p-foot">
             <div>
                 <div class="p-label">Dana dibutuhkan</div>
-                <div class="p-dana">Rp{{ number_format($p->dana_dibutuhkan, 0, ',', '.') }}</div>
+                <div class="p-dana">Rp{{number_format($p->dana_dibutuhkan, 0, ',', '.') }}</div>
             </div>
 
             @if ($diajukan)

@@ -73,7 +73,7 @@
                         <td>{{ $p->proposal->umkm->nama_usaha ?? '-' }}</td>
                         <td>{{ $p->investor->nama_investor ?? '-' }}</td>
                         <td>{{ $p->proposal->judul ?? '-' }}</td>
-                        <td>Rp {{ number_format($p->jumlah_dana, 0, ',', '.') }}</td>
+                        <td>Rp{{number_format($p->jumlah_dana, 0, ',', '.') }}</td>
                         <td>{{ $p->tanggal_penawaran ? $p->tanggal_penawaran->format('d M Y') : '-' }}</td>
                         <td>{{ $p->updated_at ? $p->updated_at->format('d M Y, H:i') : '-' }}</td>
                         <td><span class="status-badge {{ $p->status_badge }}">{{ $p->status_label }}</span></td>

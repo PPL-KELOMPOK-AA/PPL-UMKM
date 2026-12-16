@@ -159,12 +159,12 @@
             </div>
             <div class="col-6 col-md-3">
                 <small class="d-block" style="color: #b7c8df; font-size: 11px;">Dana Dibutuhkan</small>
-                <strong class="small">Rp {{ number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}</strong>
+                <strong class="small">Rp{{number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}</strong>
             </div>
             <div class="col-6 col-md-3">
                 <small class="d-block" style="color: #b7c8df; font-size: 11px;">Dana Disepakati</small>
                 <strong class="small" style="color: #9ae6b4;">
-                    Rp {{ number_format($penawaranDisetujui->jumlah_dana ?? $proposal->dana_dibutuhkan, 0, ',', '.') }}
+                    Rp{{number_format($penawaranDisetujui->jumlah_dana ?? $proposal->dana_dibutuhkan, 0, ',', '.') }}
                 </strong>
             </div>
         </div>

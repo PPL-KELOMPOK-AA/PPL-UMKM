@@ -22,7 +22,7 @@ class DashboardController extends Controller
             Umkm::STATUS_DITOLAK,
         ])->count();
 
-        // --- Inovasi
+        // Inovasii
         $totalInovasi = Inovasi::count();
         $inovasiPerStatus = Inovasi::selectRaw('status, COUNT(*) as jumlah')
             ->groupBy('status')
@@ -70,13 +70,13 @@ class DashboardController extends Controller
     /** 1500000 => "Rp 1,5 Jt", 2000000000 => "Rp 2 M" (agar muat di kartu). */
     public static function rupiahRingkas(float $nilai): string
     {
-        $format = fn (float $n, string $satuan) => 'Rp ' . rtrim(rtrim(number_format($n, 1, ',', '.'), '0'), ',') . ' ' . $satuan;
+        $format = fn (float $n, string $satuan) => 'Rp' . rtrim(rtrim(number_format($n, 1, ',', '.'), '0'), ',') . ' ' . $satuan;
 
         return match (true) {
             $nilai >= 1_000_000_000_000 => $format($nilai / 1_000_000_000_000, 'T'),
             $nilai >= 1_000_000_000     => $format($nilai / 1_000_000_000, 'M'),
             $nilai >= 1_000_000         => $format($nilai / 1_000_000, 'Jt'),
-            default                     => 'Rp ' . number_format($nilai, 0, ',', '.'),
+            default                     => 'Rp' . number_format($nilai, 0, ',', '.'),
         };
     }
 }
