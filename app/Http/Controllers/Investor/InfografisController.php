@@ -24,8 +24,12 @@ class InfografisController extends Controller
 
     public function index()
     {
-        if (session('auth_role') !== 'investor') {
+        if (! session()->has('auth_role')) {
             return redirect()->route('login.pilih');
+        }
+
+        if (session('auth_role') !== 'investor') {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         $idInvestor = (int) session('auth_id');
@@ -42,8 +46,12 @@ class InfografisController extends Controller
      */
     public function show($id)
     {
-        if (session('auth_role') !== 'investor') {
+        if (! session()->has('auth_role')) {
             return redirect()->route('login.pilih');
+        }
+
+        if (session('auth_role') !== 'investor') {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         $idInvestor = (int) session('auth_id');
