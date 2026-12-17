@@ -76,6 +76,17 @@ class ProyekChecklistInfografisTest extends TestCase
         ]);
     }
 
+    public function test_pemerintah_mendapat_403_saat_membuka_infografis_investor(): void
+    {
+        $this->sebagaiPemerintah()
+            ->get(route('investor.infografis.index'))
+            ->assertForbidden();
+
+        $this->sebagaiPemerintah()
+            ->get(route('investor.infografis.show', 1))
+            ->assertForbidden();
+    }
+
     public function test_persetujuan_pemerintah_memasukkan_identitas_proyek_ke_inovasi_saya(): void
     {
         $umkm = $this->buatUmkm();
