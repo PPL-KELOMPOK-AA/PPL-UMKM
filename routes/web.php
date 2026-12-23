@@ -245,6 +245,9 @@ Route::prefix('investor')->name('investor.')->group(function () {
     Route::get('/infografis/{id}', [InvestorInfografisController::class, 'show'])
         ->whereNumber('id')
         ->name('infografis.show');
+    Route::post('/infografis/{id}/rating', [InvestorInfografisController::class, 'storeRating'])
+        ->whereNumber('id')
+        ->name('infografis.rating.store');
 });
 
 // ========================================== PEMERINTAH (VERIFIKASI & REGULASI) ==========================================
