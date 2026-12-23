@@ -94,6 +94,9 @@ class InfografisController extends Controller
                 ? trim($validated['ulasan'])
                 : null,
         ]);
-        return view('investor.infografis.show', compact('proposal'));
+        
+        return redirect()
+            ->route('investor.infografis.show', $proposal->id_proposal)
+            ->with('success', 'Terima kasih! Rating dan ulasan untuk UMKM berhasil disimpan.');
     }
 }
