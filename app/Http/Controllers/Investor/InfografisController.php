@@ -85,6 +85,15 @@ class InfografisController extends Controller
             'ulasan.max'      => 'Deskripsi singkat maksimal 500 karakter.',
         ]);
 
+        RatingUmkm::create([
+            'id_proposal' => $proposal->id_proposal,
+            'id_investor' => $idInvestor,
+            'id_UMKM'     => $proposal->id_UMKM,
+            'rating'      => (int) $validated['rating'],
+            'ulasan'      => isset($validated['ulasan']) && trim($validated['ulasan']) !== ''
+                ? trim($validated['ulasan'])
+                : null,
+        ]);
         return view('investor.infografis.show', compact('proposal'));
     }
 }
