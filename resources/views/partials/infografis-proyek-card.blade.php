@@ -362,5 +362,38 @@
                 </div>
             </div>
         </div>
+                {{-- HASIL RATING INVESTOR (JIKA SUDAH DINILAI) --}}
+        @if ($proposal->ratingUmkm)
+            <div class="mt-4 p-3 rounded-3" style="background: #fffbeb; border: 1px solid #fde68a;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-award-fill text-warning fs-5"></i>
+                        <strong style="color: var(--navy); font-size: 14px;">Penilaian Investor untuk UMKM</strong>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        @for ($bintang = 1; $bintang <= 5; $bintang++)
+                            <i class="bi {{ $bintang <= $proposal->ratingUmkm->rating ? 'bi-star-fill text-warning' : 'bi-star text-muted' }}"></i>
+                        @endfor
+                        <span class="fw-bold ms-1 small" style="color: var(--navy);">
+                            {{ $proposal->ratingUmkm->rating }}/5
+                        </span>
+                    </div>
+                </div>
+
+                @if ($proposal->ratingUmkm->ulasan)
+                    <p class="mb-1 small text-dark fst-italic">
+                        "{{ $proposal->ratingUmkm->ulasan }}"
+                    </p>
+                @else
+                    <p class="mb-1 small text-muted fst-italic">
+                        Tidak ada deskripsi tambahan.
+                    </p>
+                @endif
+
+                <small class="text-muted" style="font-size: 11px;">
+                    Dinilai pada {{ $proposal->ratingUmkm->created_at?->format('d M Y, H:i') }}
+                </small>
+            </div>
+        @endif
     </div>
 </div>
