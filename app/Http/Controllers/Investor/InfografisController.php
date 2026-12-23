@@ -68,6 +68,12 @@ class InfografisController extends Controller
                 ->with('error', 'Rating hanya dapat diberikan setelah seluruh pekerjaan proyek selesai (100%).');
         }
 
+        if ($proposal->ratingUmkm) {
+            return redirect()
+                ->route('investor.infografis.show', $proposal->id_proposal)
+                ->with('error', 'Kamu sudah memberikan rating untuk proyek UMKM ini.');
+        }
+
         return view('investor.infografis.show', compact('proposal'));
     }
 }
