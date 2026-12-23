@@ -24,6 +24,7 @@ class InfografisController extends Controller
             'inovasi',
             'penawaranDisetujui.investor',
             'detailPekerjaan.subPekerjaan',
+            'ratingUmkm',
         ])
             ->where('id_UMKM', $idUmkm)
             ->whereHas('penawaran', function ($query) {
