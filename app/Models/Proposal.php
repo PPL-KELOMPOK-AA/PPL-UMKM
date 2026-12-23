@@ -58,6 +58,25 @@ class Proposal extends Model
         )->where('status', PenawaranPendanaan::STATUS_DISETUJUI);
     }
 
+        public function ratingUmkm()
+    {
+        return $this->hasOne(
+            RatingUmkm::class,
+            'id_proposal',
+            'id_proposal'
+        );
+    }
+
+    public function sudahSelesaiSeratusPersen(): bool
+    {
+        $ringkasan = $this->ringkasanProgresChecklist();
+
+        return $ringkasan['total_pekerjaan'] > 0 && $ringkasan['persentase'] === 100;
+    }
+
+
+
+
     /**
      * Hitung ringkasan progres checklist pekerjaan dan sub-pekerjaan untuk proposal ini.
      */
