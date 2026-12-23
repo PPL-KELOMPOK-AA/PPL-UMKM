@@ -68,4 +68,16 @@ class Umkm extends Authenticatable
     {
         return $this->hasMany(InfografisProgres::class, 'id_UMKM', 'id_UMKM');
     }
+
+        public function ratings()
+    {
+        return $this->hasMany(RatingUmkm::class, 'id_UMKM', 'id_UMKM');
+    }
+
+    public function rataRataRating(): ?float
+    {
+        $avg = $this->ratings()->avg('rating');
+
+        return $avg !== null ? round((float) $avg, 1) : null;
+    }
 }
