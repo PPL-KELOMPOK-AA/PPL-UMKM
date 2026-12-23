@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Investor;
 use App\Http\Controllers\Controller;
 use App\Models\PenawaranPendanaan;
 use App\Models\Proposal;
+use App\Models\RatingUmkm;
 
 use Illuminate\Database\Eloquent\Builder;
 class InfografisController extends Controller
