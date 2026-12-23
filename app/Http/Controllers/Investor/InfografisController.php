@@ -74,6 +74,17 @@ class InfografisController extends Controller
                 ->with('error', 'Kamu sudah memberikan rating untuk proyek UMKM ini.');
         }
 
+        $validated = $request->validate([
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'ulasan' => ['nullable', 'string', 'max:500'],
+        ], [
+            'rating.required' => 'Silakan pilih rating bintang terlebih dahulu (1 sampai 5).',
+            'rating.integer'  => 'Rating harus berupa angka 1 sampai 5.',
+            'rating.min'      => 'Rating minimal adalah 1 bintang.',
+            'rating.max'      => 'Rating maksimal adalah 5 bintang.',
+            'ulasan.max'      => 'Deskripsi singkat maksimal 500 karakter.',
+        ]);
+
         return view('investor.infografis.show', compact('proposal'));
     }
 }
