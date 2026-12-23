@@ -116,10 +116,15 @@
                         </span>
 
                         @if ($isBerjalan && $pn->proposal)
+                            @php
+                                $sudahSeratus = $pn->proposal->sudahSelesaiSeratusPersen();
+                                $sudahDinilai = (bool) $pn->proposal->ratingUmkm;
+                            @endphp
                             <a href="{{ route('investor.infografis.show', $pn->proposal->id_proposal) }}"
                                class="btn-dashboard"
                                style="padding: 9px 15px; font-size: 12px;">
-                                <i class="bi bi-bar-chart-line"></i> Lihat Progres
+                                <i class="bi {{ ($sudahSeratus && !$sudahDinilai) ? 'bi-star-fill' : 'bi-bar-chart-line' }}"></i>
+                                {{ ($sudahSeratus && !$sudahDinilai) ? 'Lihat Progres & Beri Rating' : 'Lihat Progres' }}
                             </a>
                         @endif
                     </div>
