@@ -5,6 +5,7 @@ use App\Models\PenawaranPendanaan;
 use App\Models\Proposal;
 use App\Models\RatingUmkm;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 class InfografisController extends Controller
 {
