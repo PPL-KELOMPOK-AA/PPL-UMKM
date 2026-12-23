@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Http\Controllers\Investor;
+
 use App\Http\Controllers\Controller;
 use App\Models\PenawaranPendanaan;
 use App\Models\Proposal;
@@ -18,6 +20,7 @@ class InfografisController extends Controller
             'umkm',
             'penawaranDisetujui.investor',
             'detailPekerjaan.subPekerjaan',
+            'ratingUmkm',
         ])->whereHas('penawaran', function ($query) use ($idInvestor) {
             $query->where('id_investor', $idInvestor)
                 ->where('status', PenawaranPendanaan::STATUS_DISETUJUI);
@@ -47,6 +50,28 @@ class InfografisController extends Controller
      * Menampilkan infografis progres untuk satu proyek tertentu milik investor (view-only).
      */
     public function show($id)
+    {
+        if (! session()->has('auth_role')) {
+            return redirect()->route('login.pilih');
+        }
+
+        if (session('auth_role') !== 'investor') {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+
+        $idInvestor = (int) session('auth_id');
+
+        $proposal = $this->queryProposalInvestor($idInvestor)
+            ->where('id_proposal', $id)
+            ->firstOrFail();
+
+        return view('investor.infografis.show', compact('proposal'));
+    }
+
+    /**
+     * Menyimpan rating dan deskripsi singkat (opsional) dari investor setelah proyek 100%.
+     */
+    public function storeRating(Request $request, $id)
     {
         if (! session()->has('auth_role')) {
             return redirect()->route('login.pilih');
@@ -94,7 +119,7 @@ class InfografisController extends Controller
                 ? trim($validated['ulasan'])
                 : null,
         ]);
-        
+
         return redirect()
             ->route('investor.infografis.show', $proposal->id_proposal)
             ->with('success', 'Terima kasih! Rating dan ulasan untuk UMKM berhasil disimpan.');
