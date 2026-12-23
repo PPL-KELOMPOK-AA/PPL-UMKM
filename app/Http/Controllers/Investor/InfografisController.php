@@ -62,6 +62,12 @@ class InfografisController extends Controller
             ->where('id_proposal', $id)
             ->firstOrFail();
 
+        if (! $proposal->sudahSelesaiSeratusPersen()) {
+            return redirect()
+                ->route('investor.infografis.show', $proposal->id_proposal)
+                ->with('error', 'Rating hanya dapat diberikan setelah seluruh pekerjaan proyek selesai (100%).');
+        }
+
         return view('investor.infografis.show', compact('proposal'));
     }
 }
