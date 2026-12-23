@@ -89,6 +89,7 @@ class PenawaranController extends Controller
         $penawarans = PenawaranPendanaan::with([
             'proposal.umkm',
             'proposal.detailPekerjaan.subPekerjaan',
+            'proposal.ratingUmkm',
         ])
             ->where('id_investor', session('auth_id'))
             ->orderByDesc('tanggal_penawaran')
