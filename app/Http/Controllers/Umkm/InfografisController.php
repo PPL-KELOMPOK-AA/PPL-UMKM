@@ -11,10 +11,6 @@ class InfografisController extends Controller
 {
     public function index()
     {
-        if (session('auth_role') !== 'umkm') {
-            return redirect()->route('login.pilih');
-        }
-
         $idUmkm = (int) session('auth_id');
 
         Inovasi::sinkronkanProposalDisetujuiUntukUmkm($idUmkm);
@@ -28,7 +24,10 @@ class InfografisController extends Controller
         ])
             ->where('id_UMKM', $idUmkm)
             ->whereHas('penawaran', function ($query) {
-                $query->where('status', PenawaranPendanaan::STATUS_DISETUJUI);
+                $query->where(
+                    'status',
+                    PenawaranPendanaan::STATUS_DISETUJUI
+                );
             })
             ->orderByDesc('created_at')
             ->get();
