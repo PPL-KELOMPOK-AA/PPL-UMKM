@@ -1,151 +1,107 @@
 @extends('layouts.investor')
 
-@section('title', 'Progres Proyek: ' . $proposal->judul)
-@section('navbar-title', 'Progres Proyek')
+@section('title', 'Progres ' . $proposal->judul)
+
+@push('styles')
+<style>
+    .pilih-bintang {
+        display: flex;
+        margin-left: -8px;
+    }
+
+    .pilih-bintang label {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        color: var(--kontrol);
+        font-size: 26px;
+        cursor: pointer;
+    }
+
+    /* Bintang yang dipilih dan semua bintang sebelum itu ikut terisi */
+    .pilih-bintang label:has(input:checked),
+    .pilih-bintang label:has(~ label input:checked) {
+        color: var(--kuning);
+    }
+
+    .pilih-bintang label:has(input:checked) i::before,
+    .pilih-bintang label:has(~ label input:checked) i::before {
+        content: '\f586';
+    }
+
+    .pilih-bintang label:hover {
+        background: var(--isian);
+    }
+
+    .pilih-bintang label:has(input:focus-visible) {
+        outline: 3px solid var(--aksen);
+        outline-offset: -2px;
+    }
+</style>
+@endpush
 
 @section('content')
 
-<style>
-    .star-rating {
-        display: inline-flex;
-        flex-direction: row-reverse;
-        gap: 6px;
-    }
-
-    .star-rating input {
-        display: none;
-    }
-
-    .star-rating label {
-        font-size: 28px;
-        color: #cfd7e3;
-        cursor: pointer;
-        transition: color 0.15s ease, transform 0.15s ease;
-    }
-
-    .star-rating label:hover,
-    .star-rating label:hover ~ label,
-    .star-rating input:checked ~ label {
-        color: #f59e0b;
-    }
-
-    .star-rating label:hover {
-        transform: scale(1.08);
-    }
-</style>
-
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-    <div>
-        <a href="{{ route('investor.penawaran.index') }}"
-           class="btn btn-outline-secondary btn-sm mb-2"
-           style="border-radius: 8px;">
-            <i class="bi bi-arrow-left me-1"></i> Kembali ke Penawaran Saya
-        </a>
-        <div class="page-heading mb-0">
-            <h1>Infografis Progres Proyek</h1>
-            <p>Laporan perkembangan pekerjaan proyek yang dijalankan oleh UMKM (hanya lihat).</p>
-        </div>
-    </div>
-
-    <a href="{{ route('investor.dashboard') }}"
-       class="btn-dashboard"
-       style="background: #ffffff; color: var(--navy); border: 1px solid var(--border);">
-        <i class="bi bi-grid-1x2"></i> Dashboard Investor
-    </a>
+<div class="page-heading">
+    <a href="{{ route('investor.infografis.index') }}" class="tautan-kembali"><i class="bi bi-arrow-left" aria-hidden="true"></i> Pantau Investasi</a>
+    <h1>Progres Proyek</h1>
+    <p>UMKM yang memperbarui checklist-nya.</p>
 </div>
 
-@if (session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
-        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
-
-@if (session('error'))
-    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
-
-@if ($errors->any())
-    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
-        <ul class="mb-0 ps-3 small">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
+@foreach (['error' => 'danger', 'success' => 'success'] as $kunci => $warna)
+    @if (session($kunci))
+        <div class="alert alert-{{ $warna }} alert-dismissible fade show" role="alert">
+            {{ session($kunci) }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
+@endforeach
 
 @include('partials.infografis-proyek-card', [
     'proposal'         => $proposal,
     'canEditChecklist' => false,
 ])
 
-{{-- SECTION RATING UMKM: HANYA MUNCUL JIKA PROGRES PROYEK SUDAH 100% --}}
-@if ($proposal->sudahSelesaiSeratusPersen())
-    @if (! $proposal->ratingUmkm)
-        <div class="dashboard-card p-4" style="border-radius: 16px;">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <div class="stat-icon" style="width: 40px; height: 40px; background: #fff7e6; color: #d97706;">
-                    <i class="bi bi-star-fill"></i>
+@if ($proposal->sudahSelesaiSeratusPersen() && ! $proposal->ratingUmkm)
+    <form method="POST" action="{{ route('investor.infografis.rating.store', $proposal->id_proposal) }}" class="kartu">
+        @csrf
+        <h2>Nilai kerja {{ $proposal->umkm->nama_usaha ?? 'UMKM' }}</h2>
+        <p>Semua pekerjaan sudah selesai. Penilaianmu dilihat UMKM dan tidak bisa diubah setelah dikirim.</p>
+
+        <div class="isian">
+            <fieldset class="penuh" @error('rating') aria-describedby="rating-salah" @enderror>
+                <legend class="form-label">Rating</legend>
+                <div class="pilih-bintang">
+                    @for ($i = 1; $i <= 5; $i++)
+                        <label>
+                            <input type="radio" name="rating" value="{{ $i }}" class="visually-hidden" required @checked((int) old('rating') === $i)>
+                            <i class="bi bi-star" aria-hidden="true"></i>
+                            <span class="visually-hidden">{{ $i }} dari 5 bintang</span>
+                        </label>
+                    @endfor
                 </div>
-                <div>
-                    <h2 class="h5 fw-bold mb-0" style="color: var(--navy);">Beri Rating Kinerja UMKM</h2>
-                    <p class="text-muted small mb-0">
-                        Proyek telah selesai 100%. Berikan penilaian untuk <strong>{{ $proposal->umkm->nama_usaha ?? 'UMKM' }}</strong>.
-                    </p>
-                </div>
+                @error('rating')
+                    <p class="salah" id="rating-salah">{{ $message }}</p>
+                @enderror
+            </fieldset>
+            <div class="penuh">
+                <label for="ulasan" class="form-label">Ulasan (opsional)</label>
+                <textarea id="ulasan" name="ulasan" rows="3" maxlength="500" class="form-control @error('ulasan') is-invalid @enderror"
+                          aria-describedby="ulasan-bantuan @error('ulasan') ulasan-salah @enderror" @error('ulasan') aria-invalid="true" @enderror>{{ old('ulasan') }}</textarea>
+                <p class="bantuan" id="ulasan-bantuan">Contoh: laporannya rapi dan selesai tepat waktu. Maksimal 500 karakter.</p>
+                @error('ulasan')
+                    <p class="salah" id="ulasan-salah">{{ $message }}</p>
+                @enderror
             </div>
-
-            <hr class="my-3">
-
-            <form action="{{ route('investor.infografis.rating.store', $proposal->id_proposal) }}" method="POST">
-                @csrf
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold small d-block">
-                        Rating Bintang <span class="text-danger">*</span>
-                    </label>
-
-                    <div class="star-rating">
-                        @for ($i = 5; $i >= 1; $i--)
-                            <input type="radio"
-                                   id="star-{{ $i }}"
-                                   name="rating"
-                                   value="{{ $i }}"
-                                   {{ (int) old('rating') === $i ? 'checked' : '' }}
-                                   required>
-                            <label for="star-{{ $i }}" title="{{ $i }} Bintang">
-                                <i class="bi bi-star-fill"></i>
-                            </label>
-                        @endfor
-                    </div>
-                    <div class="form-text small">Pilih 1 (kurang baik) hingga 5 (sangat memuaskan).</div>
-                </div>
-
-                <div class="mb-4">
-                    <label for="ulasan" class="form-label fw-semibold small">
-                        Deskripsi Singkat (Opsional)
-                    </label>
-                    <textarea name="ulasan"
-                              id="ulasan"
-                              rows="3"
-                              maxlength="500"
-                              class="form-control"
-                              style="border-radius: 10px; font-size: 13.5px;"
-                              placeholder="Tuliskan apresiasi atau catatan singkat mengenai pelaksanaan proyek oleh UMKM (opsional)...">{{ old('ulasan') }}</textarea>
-                    <div class="form-text small">Maksimal 500 karakter.</div>
-                </div>
-
-                <button type="submit" class="btn-dashboard">
-                    <i class="bi bi-send-check"></i> Kirim Rating UMKM
-                </button>
-            </form>
         </div>
-    @endif
+
+        <div class="baris-tombol">
+            <button type="submit" class="btn-dashboard">Kirim rating</button>
+        </div>
+    </form>
 @endif
 
 @endsection
