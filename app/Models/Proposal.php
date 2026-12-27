@@ -31,6 +31,19 @@ class Proposal extends Model
 }
 
 
+    // Proposal yang masih bisa ditawar: belum ada penawaran yang dipilih UMKM
+    public function scopeBelumMemilihInvestor($query)
+    {
+        return $query->whereDoesntHave('penawaran', function ($q) {
+            $q->whereNotIn('status', ['menunggu', 'tidak_dipilih']);
+        });
+    }
+
+    public function sudahMemilihInvestor()
+    {
+        return $this->penawaran()->whereNotIn('status', ['menunggu', 'tidak_dipilih'])->exists();
+    }
+
     public function detailPekerjaan()
     {
         return $this->hasMany(

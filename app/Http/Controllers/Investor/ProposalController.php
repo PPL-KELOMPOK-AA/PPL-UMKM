@@ -19,12 +19,14 @@ class ProposalController extends Controller
         //proposal + data UMKM pling murah
         $query = Proposal::join('umkms', 'proposals.id_UMKM', '=', 'umkms.id_UMKM')
             ->where('umkms.status_verifikasi', Umkm::STATUS_TERVERIFIKASI)
+            ->belumMemilihInvestor()
             ->select('proposals.*', 'umkms.nama_usaha', 'umkms.bidang_usaha');
 
         $query->orderBy('proposals.dana_dibutuhkan', 'asc');
 
         $bidangList = Proposal::join('umkms', 'proposals.id_UMKM', '=', 'umkms.id_UMKM')
             ->where('umkms.status_verifikasi', Umkm::STATUS_TERVERIFIKASI)
+            ->belumMemilihInvestor()
             ->distinct()
             ->pluck('umkms.bidang_usaha');
 
@@ -70,6 +72,8 @@ class ProposalController extends Controller
         ->where('id_proposal', $id)
         ->exists();
 
-        return view('investor.proposal.show', compact('proposal', 'danaInvestor', 'sudahDiajukan'));
+        $sudahMemilih = $proposal->sudahMemilihInvestor();
+
+        return view('investor.proposal.show', compact('proposal', 'danaInvestor', 'sudahDiajukan', 'sudahMemilih'));
     }
 }
