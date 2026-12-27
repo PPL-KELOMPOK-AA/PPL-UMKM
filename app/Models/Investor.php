@@ -11,7 +11,7 @@ class Investor extends Authenticatable
 
     protected $fillable = [
         'username', 'password', 'nama_investor', 'dana_tersedia',
-        'jenis_investor', 'status_verifikasi',
+        'jenis_investor', 'status_verifikasi', 'catatan_verifikasi',
     ];
 
     protected $hidden = ['password'];

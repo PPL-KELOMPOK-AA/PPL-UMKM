@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pemerintah;
 use App\Http\Controllers\Controller;
 use App\Models\Investor;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class VerifikasiController extends Controller
 {
@@ -47,11 +48,19 @@ class VerifikasiController extends Controller
     {
         $request->validate([
             'status_verifikasi' => 'required|in:Terverifikasi,Ditolak,Menunggu',
-            'catatan'           => 'nullable|string|max:500',
+            'catatan_verifikasi' => [
+                Rule::requiredIf($request->status_verifikasi === 'Ditolak'),
+                'nullable',
+                'string',
+                'max:500',
+            ],
+        ], [
+            'catatan_verifikasi.required' => 'Alasan penolakan wajib diisi agar investor dapat memperbaiki datanya.',
         ]);
 
         $investor = Investor::findOrFail($id);
         $investor->status_verifikasi = $request->status_verifikasi;
+        $investor->catatan_verifikasi = $request->status_verifikasi === 'Ditolak' ? $request->catatan_verifikasi : null;
         $investor->save();
 
         $pesan = match ($request->status_verifikasi) {

@@ -70,6 +70,12 @@ class ProfilController extends Controller
                 'Menunggu Verifikasi';
         }
 
+        // Investor yang ditolak otomatis diajukan ulang setelah menyimpan profil
+        if ($investor->status_verifikasi === 'Ditolak') {
+            $dataUpdate['status_verifikasi'] = 'Menunggu Verifikasi';
+            $dataUpdate['catatan_verifikasi'] = null;
+        }
+
         DB::table('investors')
             ->where('id_investor', session('auth_id'))
             ->update($dataUpdate);
