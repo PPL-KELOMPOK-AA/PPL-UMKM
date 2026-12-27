@@ -57,7 +57,7 @@ class InovasiController extends Controller
         $gambar = null;
 
         if ($request->hasFile('gambar')) {
-            $gambar = $request->file('gambar')->store('inovasi', 'public');
+            $gambar = $this->simpanFile($request, 'gambar', 'inovasi');
         }
 
         DB::table('inovasis')->insert([
@@ -136,7 +136,7 @@ class InovasiController extends Controller
         $gambar = $inovasi->gambar;
 
         if ($request->hasFile('gambar')) {
-            $gambar = $request->file('gambar')->store('inovasi', 'public');
+            $gambar = $this->simpanFile($request, 'gambar', 'inovasi');
         }
 
         DB::table('inovasis')
