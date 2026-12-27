@@ -1,8 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk — MitraUMKM')
-
-@section('content')
+@section('title', 'Masuk ke MitraUMKM')
 
 @php
 $roleName = 'Investor';
@@ -10,515 +8,309 @@ $loginAction = route('investor.login.process');
 $registerUrl = route('investor.register');
 
 if ($role === 'pemerintah') {
-$roleName = 'Pemerintah';
-$loginAction = route('pemerintah.login.process');
-$registerUrl = null;
+    $roleName = 'Pemerintah';
+    $loginAction = route('pemerintah.login.process');
+    $registerUrl = null;
 } elseif ($role === 'umkm') {
-$roleName = 'UMKM';
-$loginAction = route('umkm.login.process');
-$registerUrl = route('umkm.register');
+    $roleName = 'UMKM';
+    $loginAction = route('umkm.login.process');
+    $registerUrl = route('umkm.register');
 }
 @endphp
 
+@push('styles')
 <style>
-    body {
-        background: #efeee9 !important;
-        color: #242923;
-        font-family: "Inter", Arial, sans-serif;
-        font-weight: 400;
-        -webkit-font-smoothing: antialiased;
+    /* Cuplikan dashboard, cuma gambar: tidak bisa diklik dan dilewati pembaca layar */
+    .cuplikan {
+        --j-latar: #ffffff;
+        --j-kartu: #f3f6fa;
+        --j-garis: #d8e0ea;
+        --j-redup: #56657a;
+        --j-sorot: #1b3254;
+        --j-sorot-teks: #ffffff;
+        --j-sorot-redup: #dbe5f1;
+        --j-tombol: #ffffff;
+        --j-tombol-teks: #102037;
     }
 
-    .auth-page {
-        min-height: 100vh;
-        padding: 36px 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    [data-bs-theme='dark'] .cuplikan {
+        --j-latar: #0c0c0f;
+        --j-kartu: #1b1b20;
+        --j-garis: #2e2e35;
+        --j-redup: #a3a5af;
+        --j-sorot: #a9c8f5;
+        --j-sorot-teks: #0b1626;
+        --j-sorot-redup: #263a57;
+        --j-tombol: #0b1626;
+        --j-tombol-teks: #ffffff;
     }
 
-
-    .auth-shell {
-        width: 100%;
-        max-width: 1120px;
-        min-height: 650px;
+    .jendela {
+        max-width: 860px;
+        height: 640px;
+        position: absolute;
+        z-index: 1;
+        top: 76px;
+        right: 52px;
+        left: 52px;
         display: grid;
-        grid-template-columns: 1fr 0.92fr;
-        background: #fffefa;
-        border: 1px solid #deded5;
+        grid-template-columns: 166px minmax(0, 1fr);
+        margin: 0 auto;
         overflow: hidden;
+        border-radius: 24px;
+        background: var(--j-latar);
+        font-size: 12px;
+        box-shadow: 0 18px 50px rgba(5, 12, 24, 0.22);
     }
 
-    /* PANEL KIRI */
-
-    .auth-intro {
-        padding: 38px 42px 32px;
-        background: #e4e6dc;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        min-width: 0;
+    .j-menu {
+        padding: 24px 0 24px 18px;
     }
 
-    .auth-brand {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        color: #30382e;
-        font-size: 15px;
-        font-weight: 700;
-        letter-spacing: -0.4px;
-    }
-
-    .brand-mark {
-        width: 27px;
-        height: 27px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #394637;
-        color: #fffefa;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .intro-main {
-        margin: 70px 0 55px;
-        max-width: 430px;
-    }
-
-    .intro-eyebrow {
-        color: #afdbf8;
-        font-size: 10px;
-        font-weight: 300;
-        letter-spacing: 2px;
+    .j-menu b {
+        display: block;
         margin-bottom: 24px;
-        font-family: "Inter", Arial, sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
     }
 
-    .intro-title {
-        color: #12253f;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: clamp(39px, 4.1vw, 58px);
-        font-weight: 400;
-        letter-spacing: -2.2px;
-        margin: 0 0 24px;
-    }
-
-    .intro-description {
-        max-width: 345px;
-        color: #12253f;
-        font-size: 13px;
-        line-height: 1.9;
-        margin: 0;
-    }
-
-    .intro-bottom {
-        border-top: 1px solid #91bfff;
-        padding-top: 17px;
+    .j-menu span {
         display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 16px;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
     }
 
-    .intro-bottom p {
-        color: #62685d;
-        font-size: 10px;
-        line-height: 1.7;
-        margin: 0;
-    }
-
-    .intro-bottom .edition {
-        text-align: right;
-        white-space: nowrap;
-    }
-
-    /* PANEL KANAN */
-
-    .auth-form-panel {
-        padding: 42px 54px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-width: 0;
-    }
-
-    .form-topline {
-        color: #777a70;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 1.6px;
-        text-transform: uppercase;
-        margin-bottom: 35px;
-    }
-
-    .form-heading {
-        color: #282c26;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: 35px;
-        font-weight: 400;
-        letter-spacing: -1px;
-        line-height: 1.2;
-        margin: 0 0 10px;
-    }
-
-
-
-    /* PILIHAN ROLE */
-
-    .role-label {
-        display: block;
-        color: #676b61;
-        font-size: 11px;
-        font-weight: 600;
-        margin-bottom: 10px;
-    }
-
-    .role-tabs {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        border-bottom: 1px solid #dcdcd3;
-        margin-bottom: 28px;
-    }
-
-    .role-tabs a {
-        display: block;
-        padding: 13px 4px 12px;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
-        color: #85867d;
-        font-size: 12px;
-        font-weight: 500;
-        text-align: center;
-        text-decoration: none;
-        transition: color 0.15s ease;
-    }
-
-    .role-tabs a:hover {
-        color: #394637;
-    }
-
-    .role-tabs a.active {
-        color: #12253f;
-        border-bottom-color: #12253f;
-        font-weight: 700;
-    }
-
-    .selected-role {
-        color: #12253f;
+    .j-menu i {
+        color: var(--j-redup);
         font-size: 14px;
+    }
+
+    .j-menu .kini,
+    .j-menu .kini i {
+        color: var(--aksen);
         font-weight: 700;
-        margin-bottom: 5px;
-        text-align: center;
     }
 
-    .selected-role-description {
-        color: #85867d;
-        font-size: 11px;
-        line-height: 1.7;
-        margin-bottom: 22px;
-        text-align: center;
+    .j-isi {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        padding: 22px;
     }
 
-    /* INPUT */
-
-    .auth-form-panel .form-label {
-        color: #12253f;
-        font-size: 11px;
-        font-weight: 600;
-        margin-bottom: 8px;
+    .j-salam {
+        font-size: 23px;
+        letter-spacing: -0.035em;
     }
 
-    .auth-form-panel .form-control {
-        min-height: 45px;
-        padding: 12px 13px;
-        border: 1px solid #deded5;
-        border-radius: 30px;
-        background: #fffefa;
-        color: #12253f;
-        font-size: 12px;
-        box-shadow: none;
+    .j-salam strong {
+        color: var(--aksen);
     }
 
-    .auth-form-panel .form-control::placeholder {
-        color: #a4a59c;
+    .j-sorot {
+        padding: 22px 24px;
+        border-radius: 20px;
+        background: var(--j-sorot);
+        color: var(--j-sorot-teks);
     }
 
-    .auth-form-panel .form-control:focus {
-        border-color: #5895ea;
-        box-shadow: 0 0 0 2px rgba(101, 116, 91, 0.10);
-    }
-
-    .auth-form-panel .mb-3 {
-        margin-bottom: 19px !important;
-    }
-
-    .auth-submit {
-    width: 100%;
-    min-height: 46px;
-    margin-top: 5px;
-    padding: 12px 16px;
-    border: 1px solid #12253f;
-    border-radius: 30px;
-    background: #12253f;
-    color: #fffefa;
-    font-size: 12px;
-    font-weight: 600;
-    transition: background 0.15s ease;
-    }
-
-    .auth-submit:hover {
-        background: #12253f;
-        color: #fffefa;
-    }
-
-    .auth-register {
-        margin: 24px 0 0;
-        color: #12253f;
-        font-size: 11px;
-        text-align: center;
-    }
-
-    .auth-register a {
-        color: #12253f;
-        font-weight: 700;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-
-    .auth-back {
+    .j-sorot span {
         display: block;
-        margin-top: 28px;
-        color: #12253f;
-        font-size: 10px;
-        text-align: center;
-        text-decoration: none;
+        color: var(--j-sorot-redup);
     }
 
-    .auth-back:hover {
-        color: #12253f;
-    }
-
-    .auth-alert {
-        border-radius: 2px;
-        font-size: 11px;
-        line-height: 1.7;
-    }
-
-    /* RESPONSIVE */
-
-    @media (max-width: 850px) {
-        .auth-page {
-            padding: 20px;
-        }
-
-        .auth-shell {
-            max-width: 560px;
-            grid-template-columns: 1fr;
-        }
-
-        .auth-intro {
-            padding: 28px;
-        }
-
-        .intro-main {
-            margin: 45px 0;
-        }
-
-        .intro-title {
-            font-size: 43px;
-        }
-
-        .auth-form-panel {
-            padding: 35px 28px;
-        }
-
-        .form-topline {
-            margin-bottom: 25px;
-        }
-    }
-
-    @media (max-width: 420px) {
-        .auth-page {
-            padding: 10px;
-        }
-
-        .auth-intro,
-        .auth-form-panel {
-            padding: 24px 20px;
-
-        }
-
-        .intro-title {
-            font-size: 38px;
-        }
-
-
-
-        .role-tabs a {
-            font-size: 11px;
-        }
-
-        .intro-bottom .edition {
-            white-space: normal;
-        }
-    }
-
-    .form-heading {
+    .j-sorot strong {
+        display: block;
+        margin: 2px 0;
         font-size: 30px;
-        width: 100%;
-        text-align: center;
-        margin-left: auto;
-        margin-right: auto;
-        text-align: center;
+        letter-spacing: -0.04em;
+        line-height: 1.25;
     }
 
-    .form-subheading {
-        color: #85867d;
-        font-size: 12px;
-        line-height: 1.8;
-        margin-bottom: 28px;
-        width: 100%;
-        text-align: center;
-        margin-left: auto;
-        margin-right: auto;
-        text-align: center;
+    .j-sorot em {
+        display: inline-block;
+        margin-top: 14px;
+        padding: 9px 16px;
+        border-radius: 18px;
+        background: var(--j-tombol);
+        color: var(--j-tombol-teks);
+        font-style: normal;
+        font-weight: 700;
+    }
+
+    .j-kartu {
+        padding: 18px 20px 8px;
+        border-radius: 20px;
+        background: var(--j-kartu);
+    }
+
+    .j-kartu > b {
+        display: block;
+        padding-bottom: 12px;
+        font-size: 15px;
+    }
+
+    .j-baris {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 14px;
+        padding: 11px 0;
+        border-top: 1px solid var(--j-garis);
+        font-weight: 600;
+    }
+
+    .j-baris small {
+        display: block;
+        color: var(--j-redup);
+        font-size: 11px;
+        font-weight: 400;
+    }
+
+    @media (max-width: 1199.98px) {
+        .jendela {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .j-menu {
+            display: none;
+        }
     }
 </style>
+@endpush
 
-<div class="auth-page">
-    <main class="auth-shell">
+@section('content')
+<h1>Masuk sebagai</h1>
 
-        {{-- KIRI --}}
-        <section class="auth-intro" style="background: #cfdef4;border-radius: 20px">
+<nav class="peran" aria-label="Pilih jenis akun">
+    @foreach (['investor' => 'Investor', 'pemerintah' => 'Pemerintah', 'umkm' => 'UMKM'] as $kode => $nama)
+        <a href="{{ route($kode . '.login') }}"
+           data-proses="{{ route($kode . '.login.process') }}"
+           data-daftar="{{ $kode === 'pemerintah' ? '' : route($kode . '.register') }}"
+           class="{{ $role === $kode ? 'aktif' : '' }}" @if ($role === $kode) aria-current="page" @endif>
+            {{ $nama }}
+        </a>
+    @endforeach
+</nav>
 
-            <div class="intro-main">
-                <div class="intro-eyebrow">
-                    TUGAS BESAR KELOMPOK A
-                </div>
+@if (session('success'))
+    <div class="pesan sukses" role="status">{{ session('success') }}</div>
+@endif
 
-                <h1 class="intro-title">
-                    Membantu<br>
-                    bisnis<br>
-                    <i style="color: #5676a4;">semakin inovatif</i>
-                </h1>
+@if ($errors->any())
+    <div class="alert-danger pesan" id="pesan-salah" role="alert">{{ $errors->first() }}</div>
+@endif
 
-                <p class="intro-description">
-                    Mempertemukan pelaku UMKM, investor, dan pemerintah
-                    untuk membuka peluang usaha serta mendorong inovasi
-                    ekonomi daerah.
-                </p>
+<form method="POST" action="{{ $loginAction }}" id="formMasuk">
+    @csrf
+
+    <div class="kolom">
+        <label for="username" class="form-label">Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            value="{{ old('username') }}"
+            class="form-control @error('username') is-invalid @enderror"
+            placeholder="Masukkan username"
+            @error('username') aria-invalid="true" aria-describedby="pesan-salah" @enderror
+            autocomplete="username"
+            autocapitalize="none"
+            required
+            autofocus>
+    </div>
+
+    <div class="kolom">
+        <label for="password" class="form-label">Password</label>
+        <div class="sandi">
+            <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-control @error('password') is-invalid @enderror"
+                placeholder="Masukkan password"
+                @error('password') aria-invalid="true" aria-describedby="pesan-salah" @enderror
+                autocomplete="current-password"
+                required>
+            <button type="button" class="tombol-mata" aria-controls="password" aria-label="Tampilkan password" title="Tampilkan password">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    <button type="submit" class="tombol-masuk">Masuk ke akun</button>
+</form>
+
+{{-- Akun pemerintah tidak bisa daftar sendiri, barisnya disembunyikan tanpa menggeser form --}}
+<p class="daftar" id="barisDaftar" @style(['visibility: hidden' => !$registerUrl])>Belum memiliki akun? <a href="{{ $registerUrl }}">Daftar di sini</a></p>
+@endsection
+
+@push('scripts')
+<script>
+    // Ganti peran tanpa memuat ulang halaman
+    const pilihanPeran = document.querySelectorAll('.peran a');
+
+    pilihanPeran.forEach(function (tautan) {
+        tautan.addEventListener('click', function (event) {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+            event.preventDefault();
+
+            pilihanPeran.forEach(function (lain) {
+                lain.classList.remove('aktif');
+                lain.removeAttribute('aria-current');
+            });
+            tautan.classList.add('aktif');
+            tautan.setAttribute('aria-current', 'page');
+
+            document.getElementById('formMasuk').action = tautan.dataset.proses;
+
+            const daftar = document.getElementById('barisDaftar');
+            daftar.style.visibility = tautan.dataset.daftar ? 'visible' : 'hidden';
+            daftar.querySelector('a').href = tautan.dataset.daftar;
+
+            // Pesan salah milik peran sebelumnya tidak berlaku lagi
+            document.querySelectorAll('.pesan').forEach((pesan) => pesan.remove());
+            document.querySelectorAll('.is-invalid').forEach(function (isian) {
+                isian.classList.remove('is-invalid');
+                isian.removeAttribute('aria-invalid');
+                isian.removeAttribute('aria-describedby');
+            });
+
+            history.replaceState(null, '', tautan.href);
+        });
+    });
+</script>
+@endpush
+
+@section('panel')
+<div class="panel cuplikan" aria-hidden="true">
+    <div class="jendela">
+        <div class="j-menu">
+            <b>MitraUMKM</b>
+            @foreach (['house-door' => 'Dashboard', 'person' => 'Profil Usaha', 'file-earmark-plus' => 'Ajukan Proposal', 'lightbulb' => 'Inovasi Saya', 'bar-chart-line' => 'Infografis Progres', 'clock-history' => 'Riwayat Inovasi', 'file-earmark-text' => 'Regulasi Usaha'] as $ikon => $menu)
+                <span class="{{ $loop->first ? 'kini' : '' }}"><i class="bi bi-{{ $ikon }}"></i> {{ $menu }}</span>
+            @endforeach
+        </div>
+        <div class="j-isi">
+            <div class="j-salam">Selamat pagi, <strong>Kopi Lereng</strong></div>
+            <div class="j-sorot">
+                <span>Penawaran tertinggi untuk Kemasan Kopi Baru</span>
+                <strong>Rp75.000.000</strong>
+                <span>Cukup untuk menutup semua dana yang kamu butuhkan.</span>
+                <em>Bandingkan dan pilih</em>
             </div>
-
-            <div class="intro-bottom">
+            <div class="j-kartu">
+                <b>Proposal yang diproses</b>
+                <div class="j-baris"><span>Kemasan Kopi Baru</span><span><small>Dana dibutuhkan</small>Rp70.000.000</span><span><small>Status</small>2 penawaran</span></div>
             </div>
-
-        </section>
-
-        {{-- KANAN --}}
-        <section class="auth-form-panel">
-
-            <h2 class="form-heading">Selamat datang, {{ $roleName }}</h2>
-
-            <p class="form-subheading">
-                Masuk ke akunmu untuk melanjutkan.
-            </p>
-
-            <nav class="role-tabs" aria-label="Pilih jenis akun">
-                <a
-                    href="{{ route('investor.login') }}"
-                    class="{{ $role === 'investor' ? 'active' : '' }}"
-                    @if ($role==='investor' ) aria-current="page" @endif>
-                    Investor
-                </a>
-
-                <a
-                    href="{{ route('pemerintah.login') }}"
-                    class="{{ $role === 'pemerintah' ? 'active' : '' }}"
-                    @if ($role==='pemerintah' ) aria-current="page" @endif>
-                    Pemerintah
-                </a>
-
-                <a
-                    href="{{ route('umkm.login') }}"
-                    class="{{ $role === 'umkm' ? 'active' : '' }}"
-                    @if ($role==='umkm' ) aria-current="page" @endif>
-                    UMKM
-                </a>
-            </nav>
-
-            @if (session('success'))
-            <div class="alert alert-success auth-alert">
-                {{ session('success') }}
+            <div class="j-kartu">
+                <b>Proyek yang didanai</b>
+                <div class="j-baris"><span>Pengering Biji Kopi Tenaga Surya</span><span><small>Dana disepakati</small>Rp75.000.000</span><span><small>Checklist</small>40% selesai</span></div>
+                <div class="j-baris"><span>Kelas Barista Desa</span><span><small>Dana disepakati</small>Rp20.000.000</span><span><small>Checklist</small>100% selesai</span></div>
             </div>
-            @endif
-
-            @if ($errors->any())
-            <div class="alert alert-danger auth-alert">
-                Ada data yang belum sesuai. Periksa kembali
-                username dan password kamu.
-            </div>
-            @endif
-
-            <form method="POST" action="{{ $loginAction }}">
-                @csrf
-
-                <div class="mb-3">
-                    <label for="username" class="form-label">
-                        Username
-                    </label>
-
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        value="{{ old('username') }}"
-                        class="form-control @error('username') is-invalid @enderror"
-                        placeholder="Masukkan username"
-                        autocomplete="username"
-                        required
-                        autofocus>
-
-                    @error('username')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label for="password" class="form-label">
-                        Password
-                    </label>
-
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        class="form-control @error('password') is-invalid @enderror"
-                        placeholder="Masukkan password"
-                        autocomplete="current-password"
-                        required>
-
-                    @error('password')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <button type="submit" class="btn auth-submit">
-                    Masuk ke akun
-                </button>
-            </form>
-
-            @if ($registerUrl)
-            <p class="auth-register">
-                Belum memiliki akun?
-                <a href="{{ $registerUrl }}">Daftar di sini</a>
-            </p>
-            @endif
-
-        </section>
-
-    </main>
+        </div>
+    </div>
 </div>
-
 @endsection

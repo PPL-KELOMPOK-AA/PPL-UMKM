@@ -76,8 +76,20 @@ class UmkmAuthController extends Controller
             'bidang_usaha' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string', 'max:255'],
         ], [
+            'required' => ':attribute wajib diisi.',
+            'max' => ':attribute maksimal :max karakter.',
+            'username.unique' => 'Username ini sudah dipakai.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak sama.',
             'NIB.digits' => 'NIB harus terdiri dari 13 digit angka.',
             'NIB.unique' => 'NIB ini sudah terdaftar pada UMKM lain.',
+        ], [
+            'nama_usaha' => 'Nama usaha',
+            'NIB' => 'NIB',
+            'bidang_usaha' => 'Bidang usaha',
+            'alamat' => 'Alamat usaha',
+            'username' => 'Username',
+            'password' => 'Password',
         ]);
 
         DB::table('umkms')->insert([

@@ -1,416 +1,225 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar — MitraUMKM')
+@section('title', 'Daftar akun Investor - MitraUMKM')
+@section('ukuran', 'lebar')
 
-@section('content')
-
+@push('styles')
 <style>
-    body {
-        background: #efeee9 !important;
-        color: #242923;
-        font-family: "Inter", Arial, sans-serif;
-        font-weight: 400;
-        -webkit-font-smoothing: antialiased;
+    .langkah {
+        align-content: center;
+        padding: 40px clamp(32px, 4vw, 72px);
+        color: #ffffff;
     }
 
-    .auth-page {
-        min-height: 100vh;
-        padding: 36px 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    .langkah h2,
+    .langkah ol {
+        max-width: 440px;
+        position: relative;
+        z-index: 1;
     }
 
-    .auth-shell {
-        width: 100%;
-        max-width: 1120px;
-        min-height: 650px;
-        display: grid;
-        grid-template-columns: 1fr 0.92fr;
-        background: #fffefa;
-        border: 1px solid #deded5;
-        overflow: hidden;
-    }
-
-    /* PANEL KIRI */
-
-    .auth-intro {
-        padding: 38px 42px 32px;
-        background: #cfdef4;
-        border-radius: 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        min-width: 0;
-    }
-
-    .intro-main {
-        margin: 70px 0 55px;
-        max-width: 430px;
-    }
-
-    .intro-eyebrow {
-        color: #5676a4;
-        font-size: 10px;
-        font-weight: 300;
-        letter-spacing: 2px;
-        margin-bottom: 24px;
-        font-family: "Inter", Arial, sans-serif;
-    }
-
-    .intro-title {
-        color: #12253f;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: clamp(39px, 4.1vw, 58px);
-        font-weight: 400;
-        letter-spacing: -2.2px;
-        margin: 0 0 24px;
-    }
-
-    .intro-description {
-        max-width: 345px;
-        color: #12253f;
-        font-size: 13px;
-        line-height: 1.9;
-        margin: 0;
-    }
-
-    .intro-bottom {
-        border-top: 1px solid #91bfff;
-        padding-top: 17px;
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 16px;
-    }
-
-    /* PANEL KANAN */
-
-    .auth-form-panel {
-        padding: 42px 54px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-width: 0;
-    }
-
-    .form-heading {
-        color: #282c26;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: 30px;
-        font-weight: 400;
-        letter-spacing: -1px;
+    .langkah h2 {
+        margin: 0 0 28px;
+        font-size: clamp(26px, 2.4vw, 36px);
+        font-weight: 600;
+        letter-spacing: -0.03em;
         line-height: 1.2;
-        margin: 0 auto 10px;
-        width: 100%;
-        text-align: center;
     }
 
-    .form-subheading {
-        color: #85867d;
-        font-size: 12px;
-        line-height: 1.8;
-        margin: 0 auto 28px;
-        width: 100%;
-        text-align: center;
+    .langkah ol {
+        display: grid;
+        gap: 22px;
+        margin: 0;
+        padding: 0;
+        color: #dbe5f1;
+        list-style: none;
+        counter-reset: langkah;
     }
 
-    /* INPUT */
-
-    .auth-form-panel .form-label {
-        color: #12253f;
-        font-size: 11px;
-        font-weight: 600;
-        margin-bottom: 8px;
+    .langkah li {
+        position: relative;
+        padding-left: 52px;
+        counter-increment: langkah;
     }
 
-    .auth-form-panel .form-control,
-    .auth-form-panel .form-select {
-        min-height: 45px;
-        padding: 12px 13px;
-        border: 1px solid #deded5;
-        border-radius: 30px;
-        background-color: #fffefa;
-        color: #12253f;
-        font-family: "Inter", Arial, sans-serif;
-        font-size: 12px;
-        box-shadow: none;
-    }
-
-    .auth-form-panel .form-control::placeholder {
-        color: #a4a59c;
-    }
-
-    .auth-form-panel .form-control:focus,
-    .auth-form-panel .form-select:focus {
-        border-color: #5895ea;
-        box-shadow: 0 0 0 2px rgba(101, 116, 91, 0.10);
-    }
-
-    .auth-form-panel .mb-3 {
-        margin-bottom: 19px !important;
-    }
-
-    .auth-submit {
-        width: 100%;
-        min-height: 46px;
-        margin-top: 5px;
-        padding: 12px 16px;
-        border: 1px solid #12253f;
-        border-radius: 30px;
-        background: #12253f;
-        color: #fffefa;
-        font-family: "Inter", Arial, sans-serif;
-        font-size: 12px;
-        font-weight: 600;
-        transition: background 0.15s ease;
-    }
-
-    .auth-submit:hover {
-        background: #5676a4;
-        border-color: #5676a4;
-        color: #fffefa;
-    }
-
-    .auth-register {
-        margin: 24px 0 0;
-        color: #12253f;
-        font-size: 11px;
-        text-align: center;
-    }
-
-    .auth-register a {
-        color: #12253f;
+    .langkah li::before {
+        content: counter(langkah);
+        width: 36px;
+        height: 36px;
+        position: absolute;
+        top: 3px;
+        left: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #a9c8f5;
+        color: #0b1626;
         font-weight: 700;
-        text-decoration: underline;
-        text-underline-offset: 3px;
     }
 
-    .auth-back {
+    .langkah strong {
         display: block;
-        margin-top: 28px;
-        color: #12253f;
-        font-size: 10px;
-        text-align: center;
-        text-decoration: none;
+        color: #ffffff;
+        font-size: 16px;
     }
 
-    .auth-back:hover {
-        color: #5676a4;
-    }
-
-    .auth-alert {
-        border-radius: 2px;
-        font-size: 11px;
-        line-height: 1.7;
-    }
-
-    /* RESPONSIVE */
-
-    @media (max-width: 850px) {
-        .auth-page {
-            padding: 20px;
-        }
-
-        .auth-shell {
-            max-width: 560px;
-            grid-template-columns: 1fr;
-        }
-
-        .auth-intro {
-            padding: 28px;
-        }
-
-        .intro-main {
-            margin: 45px 0;
-        }
-
-        .intro-title {
-            font-size: 43px;
-        }
-
-        .auth-form-panel {
-            padding: 35px 28px;
-        }
-    }
-
-    @media (max-width: 420px) {
-        .auth-page {
-            padding: 10px;
-        }
-
-        .auth-intro,
-        .auth-form-panel {
-            padding: 24px 20px;
-        }
-
-        .intro-title {
-            font-size: 38px;
+    @media (min-width: 992px) {
+        .langkah {
+            display: grid;
         }
     }
 </style>
+@endpush
 
-<div class="auth-page">
-    <main class="auth-shell">
+@section('content')
+<h1>Daftar sebagai</h1>
 
-        {{-- KIRI --}}
-        <section class="auth-intro">
+<nav class="peran dua" aria-label="Pilih jenis akun">
+    <a href="{{ route('investor.register') }}" class="aktif" aria-current="page">Investor</a>
+    <a href="{{ route('umkm.register') }}">UMKM</a>
+</nav>
 
-            <div class="intro-main">
-                <div class="intro-eyebrow">
-                    TUGAS BESAR KELOMPOK A
-                </div>
+@if (session('success'))
+    <div class="pesan sukses" role="status">{{ session('success') }}</div>
+@endif
 
-                <h1 class="intro-title">
-                    Membantu<br>
-                    bisnis<br>
-                    <i style="color: #5676a4;">semakin inovatif</i>
-                </h1>
+@if ($errors->any())
+    <div class="pesan" role="alert">Belum terdaftar. Periksa kolom yang ditandai merah.</div>
+@endif
 
-                <p class="intro-description">
-                    Mempertemukan pelaku UMKM, investor, dan pemerintah
-                    untuk membuka peluang usaha serta mendorong inovasi
-                    ekonomi daerah.
-                </p>
-            </div>
+<form method="POST" action="{{ route('investor.register.process') }}">
+    @csrf
 
-            <div class="intro-bottom"></div>
+    <fieldset class="bagian">
+        <legend>Data investor</legend>
 
-        </section>
+        <div class="kolom">
+            <label for="nama_investor" class="form-label">Nama Investor</label>
+            <input
+                type="text"
+                id="nama_investor"
+                name="nama_investor"
+                value="{{ old('nama_investor') }}"
+                class="form-control @error('nama_investor') is-invalid @enderror"
+                @error('nama_investor') aria-invalid="true" aria-describedby="salah-nama_investor" @enderror
+                required
+            >
+            @error('nama_investor')
+                <div class="invalid-feedback" id="salah-nama_investor">{{ $message }}</div>
+            @enderror
+        </div>
 
-        {{-- KANAN --}}
-        <section class="auth-form-panel">
+        <div class="kolom">
+            <label for="jenis_investor" class="form-label">Jenis Investor</label>
+            <select
+                id="jenis_investor"
+                name="jenis_investor"
+                class="form-select @error('jenis_investor') is-invalid @enderror"
+                @error('jenis_investor') aria-invalid="true" aria-describedby="salah-jenis_investor" @enderror
+                required
+            >
+                <option value="">Pilih jenis</option>
+                @foreach (['Individu', 'Perusahaan', 'Lembaga'] as $jenis)
+                    <option value="{{ $jenis }}" @selected(old('jenis_investor') === $jenis)>{{ $jenis }}</option>
+                @endforeach
+            </select>
+            @error('jenis_investor')
+                <div class="invalid-feedback" id="salah-jenis_investor">{{ $message }}</div>
+            @enderror
+        </div>
+    </fieldset>
 
-            <h2 class="form-heading">Buat Akun Investor</h2>
+    <fieldset class="bagian">
+        <legend>Akun untuk masuk</legend>
 
-            <p class="form-subheading">
-                Daftarkan dirimu untuk bergabung dengan MitraUMKM.
-            </p>
+        <div class="kolom penuh">
+            <label for="username" class="form-label">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                value="{{ old('username') }}"
+                class="form-control @error('username') is-invalid @enderror"
+                autocomplete="username"
+                autocapitalize="none"
+                @error('username') aria-invalid="true" aria-describedby="salah-username" @enderror
+                required
+            >
+            @error('username')
+                <div class="invalid-feedback" id="salah-username">{{ $message }}</div>
+            @enderror
+        </div>
 
-            @if (session('success'))
-                <div class="alert alert-success auth-alert">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="alert alert-danger auth-alert">
-                    <ul class="mb-0 ps-3">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('investor.register.process') }}">
-                @csrf
-
-                <div class="mb-3">
-                    <label for="nama_investor" class="form-label">
-                        Nama Investor
-                    </label>
-                    <input
-                        type="text"
-                        id="nama_investor"
-                        name="nama_investor"
-                        value="{{ old('nama_investor') }}"
-                        class="form-control @error('nama_investor') is-invalid @enderror"
-                        placeholder="Masukkan nama investor"
-                        required
-                    >
-                    @error('nama_investor')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label for="jenis_investor" class="form-label">
-                        Jenis Investor
-                    </label>
-                    <select
-                        id="jenis_investor"
-                        name="jenis_investor"
-                        class="form-select @error('jenis_investor') is-invalid @enderror"
-                        required
-                    >
-                        <option value="">Pilih jenis investor</option>
-                        <option value="Individu" {{ old('jenis_investor') == 'Individu' ? 'selected' : '' }}>
-                            Individu
-                        </option>
-                        <option value="Perusahaan" {{ old('jenis_investor') == 'Perusahaan' ? 'selected' : '' }}>
-                            Perusahaan
-                        </option>
-                        <option value="Lembaga" {{ old('jenis_investor') == 'Lembaga' ? 'selected' : '' }}>
-                            Lembaga
-                        </option>
-                    </select>
-                    @error('jenis_investor')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label for="username" class="form-label">Username</label>
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        value="{{ old('username') }}"
-                        class="form-control @error('username') is-invalid @enderror"
-                        placeholder="Buat username"
-                        autocomplete="username"
-                        required
-                    >
-                    @error('username')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        class="form-control @error('password') is-invalid @enderror"
-                        placeholder="Buat password"
-                        autocomplete="new-password"
-                        required
-                    >
-                    @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-3">
-                    <label for="password_confirmation" class="form-label">
-                        Konfirmasi Password
-                    </label>
-                    <input
-                        type="password"
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        class="form-control"
-                        placeholder="Ulangi password"
-                        autocomplete="new-password"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="btn auth-submit">
-                    Daftar sebagai Investor
+        <div class="kolom">
+            <label for="password" class="form-label">Password</label>
+            <div class="sandi">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-control @error('password') is-invalid @enderror"
+                    minlength="8"
+                    autocomplete="new-password"
+                    aria-describedby="@error('password') salah-password @else petunjuk-password @enderror"
+                    @error('password') aria-invalid="true" @enderror
+                    required
+                >
+                <button type="button" class="tombol-mata" aria-controls="password" aria-label="Tampilkan password" title="Tampilkan password">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
                 </button>
-            </form>
+            </div>
+            @error('password')
+                <div class="invalid-feedback" id="salah-password">{{ $message }}</div>
+            @else
+                <span class="petunjuk" id="petunjuk-password">Minimal 8 karakter.</span>
+            @enderror
+        </div>
 
-            <p class="auth-register">
-                Sudah punya akun?
-                <a href="{{ route('investor.login') }}">Login di sini</a>
-            </p>
+        <div class="kolom">
+            <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
+            <div class="sandi">
+                <input
+                    type="password"
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    class="form-control"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+                <button type="button" class="tombol-mata" aria-controls="password_confirmation" aria-label="Tampilkan konfirmasi password" title="Tampilkan konfirmasi password">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </fieldset>
 
-        </section>
+    <button type="submit" class="tombol-masuk">Daftar sebagai Investor</button>
+</form>
 
-    </main>
-</div>
+<p class="daftar">Sudah punya akun? <a href="{{ route('investor.login') }}">Login di sini</a></p>
+@endsection
 
+@section('panel')
+<aside class="panel langkah" aria-labelledby="judul-langkah">
+    <h2 id="judul-langkah">Setelah kamu daftar</h2>
+    <ol>
+        <li>
+            <strong>Tunggu verifikasi</strong>
+            Pemerintah memeriksa profil investormu.
+        </li>
+        <li>
+            <strong>Isi dana tersedia</strong>
+            Tulis di profil jumlah dana yang siap kamu tanamkan.
+        </li>
+        <li>
+            <strong>Kirim penawaran</strong>
+            Pilih proposal UMKM, lalu tulis nilai danamu.
+        </li>
+        <li>
+            <strong>Pantau proyek</strong>
+            UMKM memperbarui checklist, kamu melihat progresnya.
+        </li>
+    </ol>
+</aside>
 @endsection
