@@ -87,7 +87,7 @@ class DashboardKolaborasiTest extends TestCase
             ->assertOk()
             ->assertViewHas('totalUmkm', 0)
             ->assertViewHas('kolaborasiBerjalan', 0)
-            ->assertViewHas('danaRingkas', 'Rp 0')
+            ->assertViewHas('danaRingkas', 'Rp0')
             ->assertSee('Belum ada data kolaborasi untuk ditampilkan.')
             ->assertSee('Belum ada data inovasi untuk ditampilkan.');
     }
@@ -113,7 +113,7 @@ class DashboardKolaborasiTest extends TestCase
             ->assertViewHas('totalPenawaran', 6)
             // dana hanya dari kolaborasi yang DISETUJUI (bukan semua penawaran)
             ->assertViewHas('danaDisepakati', 5000000.0)
-            ->assertViewHas('danaRingkas', 'Rp 5 Jt');
+            ->assertViewHas('danaRingkas', 'Rp5 Jt');
     }
 
     public function test_kolaborasi_terbaru_hanya_yang_sudah_dipilih_umkm_maks_5(): void
@@ -164,11 +164,11 @@ class DashboardKolaborasiTest extends TestCase
 
     public function test_format_rupiah_ringkas(): void
     {
-        $this->assertSame('Rp 0', DashboardController::rupiahRingkas(0));
-        $this->assertSame('Rp 950.000', DashboardController::rupiahRingkas(950000));
-        $this->assertSame('Rp 1,5 Jt', DashboardController::rupiahRingkas(1500000));
-        $this->assertSame('Rp 25 Jt', DashboardController::rupiahRingkas(25000000));
-        $this->assertSame('Rp 2 M', DashboardController::rupiahRingkas(2000000000));
+        $this->assertSame('Rp0', DashboardController::rupiahRingkas(0));
+        $this->assertSame('Rp950.000', DashboardController::rupiahRingkas(950000));
+        $this->assertSame('Rp1,5 Jt', DashboardController::rupiahRingkas(1500000));
+        $this->assertSame('Rp25 Jt', DashboardController::rupiahRingkas(25000000));
+        $this->assertSame('Rp2 M', DashboardController::rupiahRingkas(2000000000));
     }
 
     // ------------------------------------------------------------------ halaman kolaborasi
