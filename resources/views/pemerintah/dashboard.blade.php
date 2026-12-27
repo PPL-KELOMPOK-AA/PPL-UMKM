@@ -1,254 +1,241 @@
 @extends('layouts.pemerintah')
 
 @section('title', 'Dashboard Pemerintah')
-@section('navbar-title', 'Dashboard')
+
+@php
+    use App\Models\Investor;
+    use App\Models\PenawaranPendanaan;
+    use App\Models\Umkm;
+
+    $rupiah = fn ($nilai) => 'Rp' . number_format((float) $nilai, 0, ',', '.');
+    $tanggal = fn ($waktu) => $waktu?->locale('id')->translatedFormat('j M Y') ?? 'Tidak tercatat';
+
+    $jam = (int) now('Asia/Jakarta')->format('G');
+    $salam = $jam < 4 ? 'Selamat malam' : ($jam < 11 ? 'Selamat pagi' : ($jam < 15 ? 'Selamat siang' : ($jam < 18 ? 'Selamat sore' : 'Selamat malam')));
+
+    // Tiga antrean yang butuh keputusan, yang paling lama menunggu di atas
+    $antreUmkm = Umkm::whereNotIn('status_verifikasi', [Umkm::STATUS_TERVERIFIKASI, Umkm::STATUS_DITOLAK])->orderBy('updated_at')->get();
+    $antreInvestor = Investor::whereNotIn('status_verifikasi', ['Terverifikasi', 'Ditolak'])->orderBy('updated_at')->get();
+    $antreKolaborasi = PenawaranPendanaan::with('proposal.umkm')->where('status', PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH)->orderBy('updated_at')->get();
+    $totalAntre = $antreUmkm->count() + $antreInvestor->count() + $antreKolaborasi->count();
+
+    $terlama = collect()
+        ->concat($antreUmkm->take(1)->map(fn ($u) => ['nama' => $u->nama_usaha, 'waktu' => $u->updated_at, 'url' => route('pemerintah.umkm.show', $u->id_UMKM)]))
+        ->concat($antreInvestor->take(1)->map(fn ($i) => ['nama' => $i->nama_investor, 'waktu' => $i->updated_at, 'url' => route('pemerintah.verifikasi.investor.show', $i->id_investor)]))
+        ->concat($antreKolaborasi->take(1)->map(fn ($k) => ['nama' => $k->proposal->judul ?? 'Kolaborasi tanpa judul', 'waktu' => $k->updated_at, 'url' => route('pemerintah.kolaborasi.show', $k->id_penawaran)]))
+        ->sortBy(fn ($a) => $a['waktu']?->timestamp ?? 0)->first();
+
+    // Yang menunggu tinjauan naik ke atas
+    $kolaborasiUrut = $kolaborasiTerbaru->sortBy(fn ($k) => $k->status === PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH ? 0 : 1)->values();
+    $statusMeta = PenawaranPendanaan::statusMeta();
+
+    $verifikasi = [
+        ['kode' => 'umkm', 'judul' => 'UMKM menunggu verifikasi', 'ikon' => 'shop', 'jumlah' => $antreUmkm->count(), 'semua' => route('pemerintah.umkm.index', ['status' => 'menunggu']),
+            'baris' => $antreUmkm->take(3)->map(fn ($u) => ['nama' => $u->nama_usaha, 'ket' => 'Bidang ' . ($u->bidang_usaha ?? 'belum diisi'), 'kolom' => ['NIB' => $u->NIB ?? 'Belum diisi', 'Data dikirim' => $tanggal($u->updated_at)], 'url' => route('pemerintah.umkm.show', $u->id_UMKM)])],
+        ['kode' => 'investor', 'judul' => 'Investor menunggu verifikasi', 'ikon' => 'person', 'jumlah' => $antreInvestor->count(), 'semua' => route('pemerintah.verifikasi.investor.index', ['status' => 'menunggu']),
+            'baris' => $antreInvestor->take(3)->map(fn ($i) => ['nama' => $i->nama_investor, 'ket' => 'Jenis ' . ($i->jenis_investor ?? 'belum diisi'), 'kolom' => ['Dana tersedia' => $rupiah($i->dana_tersedia), 'Data dikirim' => $tanggal($i->updated_at)], 'url' => route('pemerintah.verifikasi.investor.show', $i->id_investor)])],
+    ];
+@endphp
+
+@push('styles')
+<style>
+    .baris-ringkas dd {
+        white-space: nowrap;
+    }
+
+    .daftar-isi.tanpa-aksi li {
+        grid-template-columns: 44px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr);
+    }
+
+    .tahap {
+        display: grid;
+        gap: 16px;
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+        color: var(--navy);
+        font-size: 14px;
+    }
+
+    .tahap li > div:first-child {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 7px;
+    }
+
+    .tahap strong {
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 767.98px) {
+        .daftar-isi.tanpa-aksi li {
+            grid-template-columns: 44px repeat(2, minmax(0, 1fr));
+        }
+    }
+</style>
+@endpush
+
+@section('sapaan')
+    <div class="sapaan">
+        <h1>{{ $salam }}, <strong>{{ session('auth_username', 'Pemerintah') }}</strong></h1>
+        <p>{{ now('Asia/Jakarta')->locale('id')->translatedFormat('l, j F Y') }}</p>
+    </div>
+@endsection
+
+@section('navbar-aksi')
+    <form action="{{ route('pemerintah.kolaborasi.index') }}" method="GET" class="navbar-aksi" role="search">
+        <div class="wadah-cari">
+            <div class="kotak-cari">
+                <input type="search" name="q" aria-label="Cari kolaborasi dari nama UMKM, investor, atau inovasi" placeholder="Cari kolaborasi" autocomplete="off">
+                <button type="submit" aria-label="Cari"><i class="bi bi-search" aria-hidden="true"></i></button>
+            </div>
+        </div>
+    </form>
+@endsection
 
 @section('content')
 
-<div class="page-heading">
-    <h1>Dashboard Monitoring</h1>
-    <p>Pantau perkembangan UMKM, inovasi, dan kolaborasi dalam platform MitraUMKM.</p>
-</div>
+<div class="beranda">
 
-{{-- ===================== RINGKASAN PLATFORM ===================== --}}
-<div class="section-heading">
-    <div>
-        <h2>Ringkasan Platform</h2>
-        <p>Gambaran umum aktivitas MitraUMKM.</p>
-    </div>
-</div>
-
-<div class="row g-3">
-
-    <div class="col-md-4">
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Total UMKM</span>
-                <div class="stat-icon"><i class="bi bi-shop"></i></div>
-            </div>
-            <h3 class="stat-value">{{number_format($totalUmkm, 0, ',', '.') }}</h3>
-            <p class="stat-description">
-                {{ $umkmTerverifikasi }} terverifikasi &middot; {{ $umkmMenunggu }} menunggu verifikasi.
-            </p>
+    {{-- SOROTAN --}}
+    <section class="panel-utama {{ $totalAntre > 0 ? '' : 'tanpa-rincian' }}" aria-labelledby="judulSorotan">
+        <div class="sorotan-kiri">
+            @if ($totalAntre > 0)
+                <h2 id="judulSorotan">Menunggu keputusanmu</h2>
+                <p class="sorotan-angka">{{ $totalAntre }}</p>
+                <p>Paling lama: {{ $terlama['nama'] }}{{ $terlama['waktu'] ? ', dikirim ' . $terlama['waktu']->locale('id')->diffForHumans() : '' }}.</p>
+                <a href="{{ $terlama['url'] }}">Tinjau yang paling lama</a>
+            @else
+                <h2 id="judulSorotan">Dana yang sudah disepakati</h2>
+                <p class="sorotan-angka {{ $danaDisepakati >= 1_000_000_000 ? 'panjang' : '' }}">{{ $rupiah($danaDisepakati) }}</p>
+                <p>Dari {{ $kolaborasiBerjalan }} kolaborasi. Tidak ada yang menunggu keputusanmu sekarang.</p>
+                <a href="{{ route('pemerintah.kolaborasi.index') }}">Lihat kolaborasi</a>
+            @endif
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Total Inovasi</span>
-                <div class="stat-icon"><i class="bi bi-lightbulb"></i></div>
+        @if ($totalAntre > 0)
+            <div class="sorotan-kanan">
+                <h3>Isi antreannya</h3>
+                <ul>
+                    @foreach (['Verifikasi UMKM' => $antreUmkm, 'Verifikasi investor' => $antreInvestor, 'Tinjauan kolaborasi' => $antreKolaborasi] as $nama => $antrean)
+                        <li>
+                            <div><strong>{{ $nama }}</strong> <span>{{ $antrean->count() }}</span></div>
+                            <div class="jalur" aria-hidden="true"><i style="width: {{ round($antrean->count() / $totalAntre * 100) }}%"></i></div>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
-            <h3 class="stat-value">{{number_format($totalInovasi, 0, ',', '.') }}</h3>
-            <p class="stat-description">
-                {{ $inovasiPerStatus['Berjalan'] ?? 0 }} berjalan &middot;
-                {{ $inovasiPerStatus['Selesai'] ?? 0 }} selesai &middot;
-                {{ $inovasiPerStatus['Rencana'] ?? 0 }} rencana.
-            </p>
-        </div>
-    </div>
+        @endif
+    </section>
 
-    <div class="col-md-4">
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Kolaborasi Berjalan</span>
-                <div class="stat-icon"><i class="bi bi-people"></i></div>
-            </div>
-            <h3 class="stat-value">{{number_format($kolaborasiBerjalan, 0, ',', '.') }}</h3>
-            <p class="stat-description">
-                Kerja sama UMKM dan investor yang sudah disetujui pemerintah.
-            </p>
-        </div>
-    </div>
-
-</div>
-
-{{-- ===================== AKTIVITAS KOLABORASI ===================== --}}
-<div class="section-heading" style="margin-top: 28px;">
-    <div>
-        <h2>Aktivitas Kolaborasi</h2>
-        <p>Tahapan penawaran pendanaan dari investor hingga disetujui pemerintah.</p>
-    </div>
-</div>
-
-<div class="row g-3">
-
-    <div class="col-md-3 col-6">
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Penawaran Masuk</span>
-                <div class="stat-icon"><i class="bi bi-inbox"></i></div>
-            </div>
-            <h3 class="stat-value">{{number_format($penawaranMasuk, 0, ',', '.') }}</h3>
-            <p class="stat-description">Menunggu dipilih UMKM.</p>
-        </div>
-    </div>
-
-    <div class="col-md-3 col-6">
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Menunggu Tinjauan</span>
-                <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
-            </div>
-            <h3 class="stat-value">{{number_format($menungguTinjauan, 0, ',', '.') }}</h3>
-            <p class="stat-description">UMKM sudah memilih, menunggu tinjauan pemerintah.</p>
-        </div>
-    </div>
-
-    <div class="col-md-3 col-6">
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Disetujui</span>
-                <div class="stat-icon"><i class="bi bi-patch-check"></i></div>
-            </div>
-            <h3 class="stat-value">{{number_format($kolaborasiBerjalan, 0, ',', '.') }}</h3>
-            <p class="stat-description">Kolaborasi yang telah berjalan.</p>
-        </div>
-    </div>
-
-    <div class="col-md-3 col-6">
-        <div class="dashboard-card stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Dana Disepakati</span>
-                <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
-            </div>
-            <h3 class="stat-value" title="Rp{{number_format($danaDisepakati, 0, ',', '.') }}">{{ $danaRingkas }}</h3>
-            <p class="stat-description">Total dana pada kolaborasi yang disetujui.</p>
-        </div>
-    </div>
-
-</div>
-
-{{-- Distribusi status penawaran --}}
-<div class="dashboard-card" style="margin-top: 16px; padding: 20px;">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <strong style="font-size: 13px;">Distribusi Status Penawaran</strong>
-        <span class="text-muted" style="font-size: 12px;">{{number_format($totalPenawaran, 0, ',', '.') }} penawaran</span>
-    </div>
-
-    @if($totalPenawaran > 0)
-        @php
-            $warna = [
-                'menunggu'             => '#b9c3d1',
-                'dipilih_umkm'         => '#6ea3e6',
-                'menunggu_pemerintah'  => '#f0b85a',
-                'disetujui_pemerintah' => '#4fb37a',
-                'tidak_dipilih'        => '#d6dbe3',
-            ];
-            $meta = \App\Models\PenawaranPendanaan::statusMeta();
-        @endphp
-        <div class="d-flex" style="height: 12px; border-radius: 999px; overflow: hidden; background: #eef1f5;">
-            @foreach($ringkasan as $status => $data)
-                @if($data['jumlah'] > 0)
-                    <div title="{{ $meta[$status]['label'] }}: {{ $data['jumlah'] }}"
-                         style="width: {{ $data['jumlah'] / $totalPenawaran * 100 }}%; background: {{ $warna[$status] ?? '#ccc' }};"></div>
+    <aside class="beranda-samping" aria-label="Ringkasan">
+        <section class="kartu">
+            <h2>Ringkasan</h2>
+            <dl class="baris-ringkas">
+                <div><i class="bi bi-shop" aria-hidden="true"></i><dt>UMKM terdaftar</dt><dd>{{ $totalUmkm }}</dd></div>
+                <div><i class="bi bi-play" aria-hidden="true"></i><dt>Proyek disetujui</dt><dd>{{ $kolaborasiBerjalan }}</dd></div>
+                @if ($totalAntre > 0)
+                    <div><i class="bi bi-cash-stack" aria-hidden="true"></i><dt>Total dana</dt><dd title="{{ $rupiah($danaDisepakati) }}">{{ str_replace('Rp ', 'Rp', $danaRingkas) }}</dd></div>
+                @else
+                    <div><i class="bi bi-lightbulb" aria-hidden="true"></i><dt>Inovasi UMKM</dt><dd>{{ $totalInovasi }}</dd></div>
                 @endif
-            @endforeach
-        </div>
-        <div class="d-flex flex-wrap gap-3 mt-3" style="font-size: 11px; color: #5f6e82;">
-            @foreach($ringkasan as $status => $data)
-                @if($data['jumlah'] > 0)
-                    <span>
-                        <i class="bi bi-circle-fill" style="color: {{ $warna[$status] ?? '#ccc' }}; font-size: 8px;"></i>
-                        {{ $meta[$status]['label'] }} ({{ $data['jumlah'] }})
-                    </span>
+            </dl>
+        </section>
+    </aside>
+
+</div>
+
+<div class="daftar">
+    @foreach ($verifikasi as $grup)
+        @continue($grup['jumlah'] === 0)
+        <section class="kartu" aria-labelledby="judul-{{ $grup['kode'] }}">
+            <div class="daftar-kepala">
+                <h2 id="judul-{{ $grup['kode'] }}">{{ $grup['judul'] }}</h2>
+                @if ($grup['jumlah'] > 3)
+                    <a href="{{ $grup['semua'] }}" class="tombol-daftar">Lihat semua ({{ $grup['jumlah'] }})</a>
                 @endif
-            @endforeach
+            </div>
+            <ul class="daftar-isi">
+                @foreach ($grup['baris'] as $baris)
+                    <li>
+                        <span class="ubin portofolio"><i class="bi bi-{{ $grup['ikon'] }}" aria-hidden="true"></i></span>
+                        <strong class="nama">{{ $baris['nama'] }} <small>{{ $baris['ket'] }}</small></strong>
+                        @foreach ($baris['kolom'] as $label => $nilai)
+                            <span class="kolom"><small>{{ $label }}</small> {{ $nilai }}</span>
+                        @endforeach
+                        <a href="{{ $baris['url'] }}" class="tombol-daftar penting" aria-label="Tinjau {{ $baris['nama'] }}">Tinjau</a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endforeach
+
+    <section class="kartu" aria-labelledby="judul-kolaborasi">
+        <div class="daftar-kepala">
+            <div>
+                <h2 id="judul-kolaborasi">Kolaborasi terbaru</h2>
+                <p>Penawaran yang sudah dipilih UMKM.</p>
+            </div>
+            <a href="{{ route('pemerintah.kolaborasi.index') }}" class="tombol-daftar">Lihat semua</a>
         </div>
-    @else
-        <p class="text-muted mb-0" style="font-size: 12px;">Belum ada penawaran pendanaan dari investor.</p>
-    @endif
+        @if ($kolaborasiUrut->isEmpty())
+            <p class="daftar-kosong">Belum ada data kolaborasi untuk ditampilkan.</p>
+        @else
+            <ul class="daftar-isi">
+                @foreach ($kolaborasiUrut as $k)
+                    @php $perluTinjau = $k->status === PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH; @endphp
+                    <li>
+                        <span class="ubin proposal"><i class="bi bi-people" aria-hidden="true"></i></span>
+                        <strong class="nama">{{ $k->proposal->judul ?? 'Proposal tidak tersedia' }} <small>UMKM: {{ $k->proposal->umkm->nama_usaha ?? 'tidak tersedia' }}</small></strong>
+                        <span class="kolom"><small>Investor</small> {{ $k->investor->nama_investor ?? 'Tidak tersedia' }} <small>{{ $rupiah($k->jumlah_dana) }}</small></span>
+                        <span class="kolom"><small>Status</small> {{ $k->status_label }}</span>
+                        <a href="{{ route('pemerintah.kolaborasi.show', $k->id_penawaran) }}" class="tombol-daftar {{ $perluTinjau ? 'penting' : '' }}"
+                           aria-label="{{ $perluTinjau ? 'Tinjau' : 'Lihat detail' }} {{ $k->proposal->judul ?? 'kolaborasi' }}, {{ $k->proposal->umkm->nama_usaha ?? 'UMKM' }}">{{ $perluTinjau ? 'Tinjau' : 'Lihat detail' }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
+    <div class="dua-kolom">
+        <section class="kartu" aria-labelledby="judul-inovasi">
+            <h2 id="judul-inovasi">Inovasi terbaru</h2>
+            @if ($inovasiTerbaru->isEmpty())
+                <p class="daftar-kosong">Belum ada data inovasi untuk ditampilkan.</p>
+            @else
+                <p>{{ $totalInovasi }} inovasi: {{ $inovasiPerStatus['Berjalan'] ?? 0 }} berjalan, {{ $inovasiPerStatus['Selesai'] ?? 0 }} selesai, {{ $inovasiPerStatus['Rencana'] ?? 0 }} rencana.</p>
+                <ul class="daftar-isi tanpa-aksi">
+                    @foreach ($inovasiTerbaru as $inovasi)
+                        <li>
+                            <span class="ubin portofolio"><i class="bi bi-lightbulb" aria-hidden="true"></i></span>
+                            <strong class="nama">{{ $inovasi->nama_inovasi }} <small>UMKM: {{ $inovasi->umkm->nama_usaha ?? 'tidak tersedia' }}</small></strong>
+                            <span class="kolom"><small>Kategori</small> {{ $inovasi->kategori }}</span>
+                            <span class="kolom"><small>Status</small> {{ $inovasi->status }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="kartu" aria-labelledby="judul-tahap">
+            <h2 id="judul-tahap">Penawaran per tahap</h2>
+            @if ($totalPenawaran === 0)
+                <p class="daftar-kosong">Belum ada penawaran dari investor.</p>
+            @else
+                <p>{{ $totalPenawaran }} penawaran dari investor.</p>
+                <ul class="tahap">
+                    @foreach ($ringkasan as $status => $data)
+                        @continue($data['jumlah'] === 0)
+                        <li>
+                            <div><span>{{ $statusMeta[$status]['label'] }}</span> <strong>{{ $data['jumlah'] }}</strong></div>
+                            <div class="batang" aria-hidden="true"><i style="width: {{ round($data['jumlah'] / $totalPenawaran * 100) }}%"></i></div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
 </div>
 
-{{-- ===================== INOVASI TERBARU ===================== --}}
-<div class="dashboard-card table-card">
-    <div class="table-card-header">
-        <div>
-            <h2>Inovasi Terbaru</h2>
-            <p>Pantau inovasi yang baru didaftarkan oleh UMKM.</p>
-        </div>
-    </div>
-
-    <div class="table-responsive">
-        <table class="dashboard-table">
-            <thead>
-                <tr>
-                    <th>Nama Inovasi</th>
-                    <th>Nama UMKM</th>
-                    <th>Kategori</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse($inovasiTerbaru as $inovasi)
-                    <tr>
-                        <td>{{ $inovasi->nama_inovasi }}</td>
-                        <td>{{ $inovasi->umkm->nama_usaha ?? '-' }}</td>
-                        <td>{{ $inovasi->kategori }}</td>
-                        <td>
-                            <span class="status-badge {{ $inovasi->status === 'Selesai' ? '' : ($inovasi->status === 'Berjalan' ? 'info' : 'muted') }}">
-                                {{ $inovasi->status }}
-                            </span>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="empty-state">
-                            <i class="bi bi-folder2-open"></i>
-                            <p>Belum ada data inovasi untuk ditampilkan.</p>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
-
-{{-- ===================== KOLABORASI TERBARU ===================== --}}
-<div class="dashboard-card table-card">
-    <div class="table-card-header">
-        <div>
-            <h2>Kolaborasi Terbaru</h2>
-            <p>Pantau kerja sama antara UMKM dan investor.</p>
-        </div>
-
-        <a href="{{ route('pemerintah.kolaborasi.index') }}" class="btn-dashboard btn-dashboard-outline">
-            Lihat Semua <i class="bi bi-arrow-right"></i>
-        </a>
-    </div>
-
-    <div class="table-responsive">
-        <table class="dashboard-table">
-            <thead>
-                <tr>
-                    <th>Nama UMKM</th>
-                    <th>Nama Investor</th>
-                    <th>Nama Inovasi</th>
-                    <th>Dana</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse($kolaborasiTerbaru as $k)
-                    <tr>
-                        <td>{{ $k->proposal->umkm->nama_usaha ?? '-' }}</td>
-                        <td>{{ $k->investor->nama_investor ?? '-' }}</td>
-                        <td>{{ $k->proposal->judul ?? '-' }}</td>
-                        <td>Rp{{number_format($k->jumlah_dana, 0, ',', '.') }}</td>
-                        <td><span class="status-badge {{ $k->status_badge }}">{{ $k->status_label }}</span></td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="empty-state">
-                            <i class="bi bi-folder2-open"></i>
-                            <p>Belum ada data kolaborasi untuk ditampilkan.</p>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
 @endsection
