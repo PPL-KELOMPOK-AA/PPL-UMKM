@@ -1,114 +1,86 @@
 @extends('layouts.investor')
 
-@section('title', 'Perbandingan UMKM')
-@section('navbar-title', 'Perbandingan UMKM')
+@section('title', 'Hasil Perbandingan')
+
+@push('styles')
+<style>
+    .banding {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+    }
+
+    .banding .portofolio {
+        display: grid;
+        gap: 16px;
+        margin-top: 18px;
+    }
+
+    .banding h3.bagian {
+        margin: 22px 0 0;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+        color: var(--navy);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .banding .kartu-portofolio {
+        border-radius: 20px;
+        background: var(--lembut);
+    }
+
+    @media (max-width: 767.98px) {
+        .banding {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>
+@endpush
 
 @section('content')
 
 <div class="page-heading">
-    <h1>Perbandingan UMKM</h1>
-    <p>
-        Bandingkan profil dan portofolio inovasi dari dua UMKM pilihanmu.
-    </p>
+    <a href="{{ route('investor.umkm.compare.index') }}" class="tautan-kembali"><i class="bi bi-arrow-left" aria-hidden="true"></i> Pilih UMKM lain</a>
+    <h1>{{ $umkms->pluck('nama_usaha')->join(' dan ') }}</h1>
 </div>
 
-<div class="row g-4">
-
+<div class="banding">
     @foreach ($umkms as $umkm)
+        @php $karya = $inovasis->get($umkm->id_UMKM, collect()); @endphp
+        <section class="kartu" aria-labelledby="umkm-{{ $umkm->id_UMKM }}">
+            <h2 id="umkm-{{ $umkm->id_UMKM }}">{{ $umkm->nama_usaha }}</h2>
+            <dl class="data-baris">
+                <div><dt>Bidang usaha</dt><dd>{{ $umkm->bidang_usaha ?: 'Belum diisi' }}</dd></div>
+                <div><dt>Alamat</dt><dd>{{ $umkm->alamat ?: 'Belum diisi' }}</dd></div>
+                <div><dt>Jumlah inovasi</dt><dd>{{ $karya->count() }}</dd></div>
+            </dl>
 
-        <div class="col-lg-6">
-
-            <div class="dashboard-card p-3">
-
-                <div class="mb-3 pb-3 border-bottom">
-                    <h5 class="fw-semibold mb-1" style="color: #102037;">
-                        {{ $umkm->nama_usaha }}
-                    </h5>
-
-                    <p class="text-muted small mb-1">
-                        {{ $umkm->bidang_usaha ?: 'Bidang usaha belum diisi' }}
-                    </p>
-
-                    <p class="text-muted small mb-0">
-                        <i class="bi bi-geo-alt me-1"></i>
-                        {{ $umkm->alamat ?: 'Alamat belum diisi' }}
-                    </p>
-                </div>
-
-                <h6 class="fw-semibold mb-3" style="color: #102037;">
-                    Portofolio Inovasi
-                    <span class="text-muted fw-normal small">
-                        ({{ $inovasis->get($umkm->id_UMKM, collect())->count() }} inovasi)
-                    </span>
-                </h6>
-
-                <div style="height: 550px; overflow-y: auto; padding-right: 8px;">
-
-                    @forelse ($inovasis->get($umkm->id_UMKM, collect()) as $inovasi)
-
-                        <div class="border rounded-3 p-3 mb-3">
-
+            <h3 class="bagian">Portofolio inovasi</h3>
+            @if ($karya->isEmpty())
+                <p class="kotak-catatan">Usaha ini belum mengisi portofolio.</p>
+            @else
+                <div class="portofolio">
+                    @foreach ($karya as $inovasi)
+                        <article class="kartu-portofolio">
                             @if ($inovasi->gambar)
-                                <img
-                                    src="{{ asset('storage/' . $inovasi->gambar) }}"
-                                    alt="{{ $inovasi->nama_inovasi }}"
-                                    class="img-fluid rounded-3 mb-3"
-                                    style="width: 100%; height: 170px; object-fit: cover;"
-                                >
-                            @else
-                                <div class="rounded-3 d-flex align-items-center justify-content-center mb-3"
-                                     style="height: 130px; background: #eaf1fb; color: #5d80b3;">
-                                    <i class="bi bi-image fs-1"></i>
-                                </div>
+                                <div class="gambar"><img src="{{ str_starts_with($inovasi->gambar, 'https://') ? $inovasi->gambar : asset('storage/' . $inovasi->gambar) }}" alt="Foto {{ $inovasi->nama_inovasi }}" loading="lazy"></div>
                             @endif
-
-                            <h6 class="fw-semibold mb-2" style="color: #102037;">
-                                {{ $inovasi->nama_inovasi }}
-                            </h6>
-
-                            <p class="small text-muted mb-2">
-                                <i class="bi bi-tag me-1"></i>
-                                {{ $inovasi->kategori ?: 'Kategori belum diisi' }}
-                            </p>
-
-                            <p class="small mb-2" style="color: #536176; line-height: 1.7;">
-                                {{ $inovasi->deskripsi ?: 'Belum ada deskripsi.' }}
-                            </p>
-
-                            <span class="badge rounded-pill bg-primary-subtle text-primary">
-                                {{ $inovasi->status ?: 'Status belum diisi' }}
-                            </span>
-
-                        </div>
-
-                    @empty
-
-                        <div class="empty-state">
-                            <i class="bi bi-folder2-open"></i>
-                            <h3>Belum Memiliki Portofolio Inovasi</h3>
-                            <p>
-                                UMKM ini belum memiliki inovasi yang terdaftar.
-                            </p>
-                        </div>
-
-                    @endforelse
-
+                            <div class="isi">
+                                <div class="atas">
+                                    <span>Bidang {{ $inovasi->kategori ?: 'belum diisi' }}</span>
+                                    <span class="status-badge {{ ['Berjalan' => 'info', 'Selesai' => ''][$inovasi->status] ?? 'muted' }}">{{ $inovasi->status ?: 'Status belum diisi' }}</span>
+                                </div>
+                                <h3>{{ $inovasi->nama_inovasi }}</h3>
+                                <p>{{ $inovasi->deskripsi ?: 'Belum ada deskripsi.' }}</p>
+                            </div>
+                        </article>
+                    @endforeach
                 </div>
-
-            </div>
-
-        </div>
-
+            @endif
+        </section>
     @endforeach
-
-</div>
-
-<div class="mt-4">
-    <a href="{{ route('investor.umkm.compare.index') }}"
-       class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i>
-        Kembali ke Daftar UMKM
-    </a>
 </div>
 
 @endsection

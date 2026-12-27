@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Umkm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 
@@ -29,22 +30,10 @@ class ProfilController extends Controller
         return view('umkm.profil', compact('umkm'));
     }
 
-    // Menampilkan halaman edit profil
+    // Form edit sekarang menyatu di halaman profil
     public function edit()
     {
-        if (session('auth_role') !== 'umkm') {
-            return redirect()->route('login.pilih');
-        }
-
-        $umkm = DB::table('umkms')
-            ->where('id_UMKM', session('auth_id'))
-            ->first();
-
-        if (!$umkm) {
-            return redirect()->route('login.pilih');
-        }
-
-        return view('umkm.profil-edit', compact('umkm'));
+        return redirect()->route('umkm.profil');
     }
 
     // Menyimpan perubahan profil
@@ -63,7 +52,9 @@ class ProfilController extends Controller
         }
 
         $validated = $request->validate([
+            // Username diubah lewat updateAkun, jadi di form ini boleh tidak dikirim
             'username' => [
+                'sometimes',
                 'required',
                 'string',
                 'max:255',
@@ -90,7 +81,7 @@ class ProfilController extends Controller
         ]);
 
         $data = [
-            'username' => $validated['username'],
+            'username' => $validated['username'] ?? $umkm->username,
             'nama_usaha' => $validated['nama_usaha'],
             'NIB' => $validated['NIB'],
             'bidang_usaha' => $validated['bidang_usaha'],
@@ -124,5 +115,62 @@ class ProfilController extends Controller
             ->with('success', $diajukanUlang
                 ? 'Profil diperbarui dan diajukan ulang untuk verifikasi pemerintah.'
                 : 'Profil berhasil diperbarui!');
+    }
+
+    // Menyimpan username dan password
+    public function updateAkun(Request $request)
+    {
+        if (session('auth_role') !== 'umkm') {
+            return redirect()->route('login.pilih');
+        }
+
+        $umkm = DB::table('umkms')
+            ->where('id_UMKM', session('auth_id'))
+            ->first();
+
+        if (!$umkm) {
+            return redirect()->route('login.pilih');
+        }
+
+        $validated = $request->validate([
+            'username' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('umkms', 'username')
+                    ->ignore($umkm->id_UMKM, 'id_UMKM'),
+            ],
+            'password_lama' => ['required', 'string'],
+            'password_baru' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ], [
+            'username.unique' => 'Username ini sudah dipakai.',
+            'password_baru.min' => 'Password baru minimal 8 karakter.',
+            'password_baru.confirmed' => 'Konfirmasi password baru tidak sama.',
+        ]);
+
+        if (!Hash::check($validated['password_lama'], $umkm->password)) {
+            return back()
+                ->withErrors(['password_lama' => 'Password lama yang kamu masukkan salah.'])
+                ->withInput($request->only('username'));
+        }
+
+        $data = [
+            'username' => $validated['username'],
+            'updated_at' => now(),
+        ];
+
+        if (!empty($validated['password_baru'])) {
+            $data['password'] = Hash::make($validated['password_baru']);
+        }
+
+        DB::table('umkms')
+            ->where('id_UMKM', $umkm->id_UMKM)
+            ->update($data);
+
+        session(['auth_username' => $validated['username']]);
+
+        return redirect()
+            ->route('umkm.profil')
+            ->with('success_akun', 'Pengaturan akun berhasil diperbarui.');
     }
 }

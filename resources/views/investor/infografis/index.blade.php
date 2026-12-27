@@ -1,19 +1,12 @@
 @extends('layouts.investor')
 
-@section('title', 'Pantau Progres Proyek')
-@section('navbar-title', 'Pantau Progres Proyek')
+@section('title', 'Pantau Investasi')
 
 @section('content')
 
-<div class="page-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <div>
-        <h1>Pantau Investasi &amp; Progres Proyek</h1>
-        <p>Infografis perkembangan proyek UMKM yang kamu danai (akses lihat).</p>
-    </div>
-
-    <a href="{{ route('investor.penawaran.index') }}" class="btn-dashboard" style="background: #ffffff; color: var(--navy); border: 1px solid var(--border);">
-        <i class="bi bi-send"></i> Penawaran Saya
-    </a>
+<div class="page-heading">
+    <h1>Pantau Investasi</h1>
+    <p>Progres proyek yang kamu danai. UMKM yang memperbarui checklist-nya.</p>
 </div>
 
 @forelse ($proposals as $proposal)
@@ -22,12 +15,11 @@
         'canEditChecklist' => false,
     ])
 @empty
-    <div class="dashboard-card p-5 text-center">
-        <i class="bi bi-bar-chart-line text-secondary" style="font-size: 3rem;"></i>
-        <h5 class="fw-bold mt-3" style="color: var(--navy);">Belum Ada Proyek Berjalan</h5>
-        <p class="text-muted mb-0">
-            Infografis progres akan ditampilkan setelah penawaranmu disetujui oleh pemerintah.
-        </p>
+    <div class="kartu kosong">
+        <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+        <h2>Belum ada proyek</h2>
+        <p>Proyek muncul di sini setelah pemerintah menyetujui penawaranmu.</p>
+        <a href="{{ route('investor.penawaran.index') }}" class="btn-dashboard">Lihat status penawaran</a>
     </div>
 @endforelse
 

@@ -78,7 +78,19 @@ class KolaborasiController extends Controller
         $id,
         TinjauanKolaborasiService $tinjauanService
     ) {
-        $penawaran = PenawaranPendanaan::with('proposal')->findOrFail($id);
+        $penawaran = PenawaranPendanaan::with(['proposal', 'investor'])->findOrFail($id);
+
+        // Hanya penawaran yang sudah dipilih UMKM yang bisa ditinjau
+        if (in_array($penawaran->status, [PenawaranPendanaan::STATUS_MENUNGGU, PenawaranPendanaan::STATUS_TIDAK_DIPILIH])) {
+            return back()->withErrors(['status' => 'Penawaran ini belum dipilih UMKM.']);
+        }
+
+        // Penolakan yang dibatalkan memotong dana investor lagi, jadi dananya harus masih cukup
+        if ($penawaran->status === PenawaranPendanaan::STATUS_DITOLAK
+            && $request->status !== PenawaranPendanaan::STATUS_DITOLAK
+            && $penawaran->investor->dana_tersedia < $penawaran->jumlah_dana) {
+            return back()->withInput()->withErrors(['status' => 'Dana investor sudah tidak cukup untuk kolaborasi ini.']);
+        }
 
         $pesan = $tinjauanService->prosesTinjauan(
             $penawaran,

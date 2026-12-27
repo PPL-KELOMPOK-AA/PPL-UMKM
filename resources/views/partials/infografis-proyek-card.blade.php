@@ -12,388 +12,420 @@
     $totalSelesai = $ringkasan['pekerjaan_selesai'];
     $persentase = $ringkasan['persentase'];
 
-    // Hitung stroke-dashoffset untuk SVG donut (radius 60 -> keliling ~ 376.99)
-    $keliling = 376.99;
-    $offset = $keliling - (($persentase / 100) * $keliling);
-
-    $pctSelesai = $totalPekerjaan > 0 ? round(($selesai->count() / $totalPekerjaan) * 100, 1) : 0;
-    $pctBerlangsung = $totalPekerjaan > 0 ? round(($berlangsung->count() / $totalPekerjaan) * 100, 1) : 0;
-    $pctBelum = $totalPekerjaan > 0 ? max(0, 100 - $pctSelesai - $pctBerlangsung) : 0;
-
     $penawaranDisetujui = $proposal->penawaranDisetujui;
+    $rupiah = fn ($nilai) => 'Rp' . number_format((float) $nilai, 0, ',', '.');
+    $keliling = 326.73; // 2 x pi x jari-jari 52
+
+    $kelompok = [
+        ['Pekerjaan Sedang Berlangsung', $berlangsung, 'jalan'],
+        ['Pekerjaan Belum Dikerjakan', $belumDikerjakan, 'belum'],
+        ['Pekerjaan Selesai', $selesai, 'tuntas'],
+    ];
 @endphp
 
 @once
 <style>
     .infografis-card {
-        background: var(--white);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        box-shadow: 0 4px 16px rgba(16, 32, 55, 0.03);
-        overflow: hidden;
-        margin-bottom: 28px;
+        margin-bottom: 40px;
+        scroll-margin-top: 24px;
     }
 
-    .infografis-header {
-        background: linear-gradient(135deg, #102037 0%, #243f65 100%);
-        color: #ffffff;
-        padding: 26px 28px;
+    .infografis-atas {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 28px;
+        padding: 28px;
+        border-radius: 30px;
+        background: var(--sorot, linear-gradient(115deg, #1b3254 0%, #243f65 45%, #34588a 100%));
+        color: var(--sorot-teks, #ffffff);
     }
 
-    .infografis-kpi {
-        background: #f8fafd;
-        border: 1px solid #e6edf6;
-        border-radius: 12px;
-        padding: 16px 14px;
-        text-align: center;
-        height: 100%;
+    .infografis-utama {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 26px;
     }
 
-    .infografis-kpi-value {
-        font-size: 26px;
-        font-weight: 700;
-        color: var(--navy);
-        line-height: 1.1;
-    }
-
-    .infografis-kpi-label {
-        font-size: 11.5px;
-        color: var(--text-muted);
-        margin-top: 6px;
-    }
-
-    .donut-wrap {
+    .infografis-cincin {
+        width: 136px;
+        height: 136px;
         position: relative;
-        width: 156px;
-        height: 156px;
-        margin: 0 auto;
+        flex-shrink: 0;
     }
 
-    .donut-center {
+    .infografis-cincin svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        transform: rotate(-90deg);
+    }
+
+    .infografis-cincin strong {
         position: absolute;
         inset: 0;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-    }
-
-    .donut-percent {
-        font-size: 28px;
+        font-size: 30px;
         font-weight: 700;
-        color: var(--navy);
-        line-height: 1;
+        letter-spacing: -0.04em;
     }
 
-    .donut-caption {
-        font-size: 11px;
-        color: var(--text-muted);
-        margin-top: 4px;
+    .infografis-utama h2 {
+        margin: 0 0 6px;
+        color: inherit;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
     }
 
-    .job-bar-row {
-        padding: 14px 16px;
-        border: 1px solid #edf1f6;
-        border-radius: 12px;
-        background: #fcfdff;
+    .infografis-utama p {
+        margin: 0;
+        color: var(--sorot-redup, #dbe5f1);
+        font-size: 14px;
     }
 
-    .sub-chip {
+    .infografis-utama a {
+        min-height: 44px;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 4px 10px;
-        border-radius: 99px;
-        font-size: 11.5px;
-        border: 1px solid #e3e9f2;
-        background: #ffffff;
-        color: var(--text-dark);
+        margin-top: 16px;
+        padding: 8px 22px;
+        border-radius: 999px;
+        background: var(--sorot-tombol, #ffffff);
+        color: var(--sorot-tombol-teks, #102037);
+        font-size: 14px;
+        font-weight: 700;
     }
 
-    .sub-chip.done {
-        background: #e8f6ed;
-        border-color: #bfe4cb;
-        color: #25663e;
+    .infografis-utama a:hover {
+        background: var(--sorot-tombol-hover, #dfe9f6);
+    }
+
+    .infografis-utama a:focus-visible {
+        outline-color: var(--sorot-teks, #ffffff);
+    }
+
+    .infografis-fakta {
+        min-width: 0;
+        display: grid;
+        align-content: center;
+        gap: 12px;
+        margin: 0;
+        padding: 20px 22px;
+        border: 1px solid var(--sorot-garis, rgba(255, 255, 255, 0.24));
+        border-radius: 22px;
+        background: var(--sorot-kotak, rgba(16, 32, 55, 0.28));
+        font-size: 14px;
+    }
+
+    .infografis-fakta div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .infografis-fakta dt {
+        flex-shrink: 0;
+        color: var(--sorot-redup, #dbe5f1);
+        font-weight: 400;
+    }
+
+    .infografis-fakta dd {
+        min-width: 0;
+        margin: 0;
+        font-weight: 700;
+        text-align: right;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .infografis-bawah {
+        margin-top: 24px;
+        padding: 24px;
+        border: 1px solid var(--border, #cfd8e4);
+        border-radius: 28px;
+        background: var(--white, #ffffff);
+    }
+
+    .infografis-bagian {
+        height: 12px;
+        display: flex;
+        gap: 3px;
+        overflow: hidden;
+        border-radius: 999px;
+    }
+
+    .infografis-bagian i,
+    .infografis-tanda::before {
+        background: var(--jalur-bg, #cdd7e4);
+    }
+
+    .infografis-bagian .jalan,
+    .infografis-tanda.jalan::before {
+        background: var(--aksen, #35588a);
+    }
+
+    .infografis-bagian .tuntas,
+    .infografis-tanda.tuntas::before {
+        background: var(--hijau, #25663e);
+    }
+
+    .infografis-kelompok {
+        margin-top: 28px;
+    }
+
+    .infografis-tanda {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        color: var(--navy, #102037);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .infografis-tanda::before {
+        content: '';
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+        border-radius: 50%;
+    }
+
+    .infografis-kelompok ul {
+        margin: 10px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .infografis-pekerjaan {
+        padding: 14px 0;
+        border-top: 1px solid var(--border, #cfd8e4);
+    }
+
+    .infografis-pekerjaan .baris {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(120px, 260px) 150px;
+        gap: 6px 20px;
+        align-items: center;
+        color: var(--navy, #102037);
+        font-size: 15px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .infografis-pekerjaan .baris > span:last-child {
+        color: var(--infografis-redup, var(--text-muted, #4a5769));
+        font-size: 14px;
+        font-weight: 400;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .infografis-jalur {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--jalur-bg, #e0e7f0);
+    }
+
+    .infografis-jalur i {
+        height: 100%;
+        display: block;
+        border-radius: inherit;
+        background: var(--aksen, #35588a);
+    }
+
+    .infografis-jalur .tuntas {
+        background: var(--hijau, #25663e);
+    }
+
+    .infografis-pekerjaan .rinci {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 18px;
+        margin-top: 8px;
+        color: var(--infografis-redup, var(--text-muted, #4a5769));
+        font-size: 14px;
+    }
+
+    .infografis-pekerjaan .rinci i {
+        margin-right: 4px;
+    }
+
+    .infografis-pekerjaan .rinci .beres i {
+        color: var(--hijau, #25663e);
+    }
+
+    .infografis-kosong {
+        margin: 0;
+        color: var(--infografis-redup, var(--text-muted, #4a5769));
+        font-size: 14px;
+    }
+
+    .infografis-judul {
+        margin: 0;
+        color: var(--navy, #102037);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .infografis-nilai .bintang-hasil {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 10px 0 0;
+        color: var(--navy, #102037);
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .infografis-nilai .bintang-hasil i {
+        color: var(--kuning, #7d5510);
+        font-size: 18px;
+    }
+
+    .infografis-nilai .bintang-hasil span {
+        margin-left: 6px;
+    }
+
+    .infografis-nilai p {
+        margin: 8px 0 0;
+        color: var(--infografis-redup, var(--text-muted, #4a5769));
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 1099.98px) {
+        .infografis-atas {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .infografis-atas,
+        .infografis-bawah {
+            padding: 20px;
+        }
+
+        .infografis-utama {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .infografis-pekerjaan .baris {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .infografis-pekerjaan .baris > span:last-child {
+            text-align: left;
+        }
     }
 </style>
 @endonce
 
-<div class="infografis-card">
-    {{-- HEADER IDENTITAS PROYEK --}}
-    <div class="infografis-header">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+<article class="infografis-card" id="proyek-{{ $proposal->id_proposal }}">
+    {{-- PROGRES DAN PENDANAAN --}}
+    <div class="infografis-atas">
+        <div class="infografis-utama">
+            <div class="infografis-cincin">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="52" fill="none" style="stroke: var(--sorot-jalur, rgba(255, 255, 255, 0.24))" stroke-width="12"/>
+                    @if ($persentase > 0)
+                        <circle cx="60" cy="60" r="52" fill="none" style="stroke: var(--sorot-teks, #ffffff)" stroke-width="12" stroke-linecap="round"
+                                stroke-dasharray="{{ $keliling }}" stroke-dashoffset="{{ $keliling * (1 - $persentase / 100) }}"/>
+                    @endif
+                </svg>
+                <strong>{{ $persentase }}%</strong>
+            </div>
+
             <div>
-                <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
-                    <span class="badge px-3 py-1" style="background: rgba(255,255,255,0.16); color: #eaf1fb; font-size: 11px;">
-                        <i class="bi bi-patch-check-fill me-1"></i> Identitas Proyek Disetujui Pemerintah
-                    </span>
-                    @if (! $canEditChecklist)
-                        <span class="badge px-2 py-1" style="background: rgba(154,230,180,0.2); color: #b9f5cf; font-size: 11px;">
-                            <i class="bi bi-eye me-1"></i> Mode Pantau (Hanya Lihat)
-                        </span>
+                <h2>{{ $proposal->judul }}</h2>
+                <p>
+                    @if ($totalPekerjaan > 0)
+                        {{ $ringkasan['unit_selesai'] }} dari {{ $ringkasan['total_unit'] }} item checklist selesai.
+                    @elseif ($canEditChecklist)
+                        Belum ada checklist, jadi progresnya masih kosong.
+                    @else
+                        UMKM belum mengisi checklist pekerjaan.
                     @endif
-                </div>
-                <h2 class="h4 fw-bold mb-1 text-white">{{ $proposal->judul }}</h2>
-                <p class="mb-0 small" style="color: #cbd9ec; max-width: 760px;">
-                    {{ $proposal->deskripsi_inovasi }}
                 </p>
-            </div>
-
-            @if ($canEditChecklist && $proposal->inovasi)
-                <a href="{{ route('umkm.inovasi.checklist', $proposal->inovasi->id_inovasi) }}"
-                   class="btn btn-light btn-sm fw-semibold px-3 py-2"
-                   style="border-radius: 10px; color: var(--navy);">
-                    <i class="bi bi-check2-square me-1"></i> Kelola Checklist Program
-                </a>
-            @endif
-        </div>
-
-        <div class="row g-3 mt-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.14);">
-            <div class="col-6 col-md-3">
-                <small class="d-block" style="color: #b7c8df; font-size: 11px;">Nama UMKM</small>
-                <strong class="small">{{ $proposal->umkm->nama_usaha ?? '-' }}</strong>
-            </div>
-            <div class="col-6 col-md-3">
-                <small class="d-block" style="color: #b7c8df; font-size: 11px;">Investor Mitra</small>
-                <strong class="small">{{ $penawaranDisetujui->investor->nama_investor ?? '-' }}</strong>
-            </div>
-            <div class="col-6 col-md-3">
-                <small class="d-block" style="color: #b7c8df; font-size: 11px;">Dana Dibutuhkan</small>
-                <strong class="small">Rp{{number_format($proposal->dana_dibutuhkan, 0, ',', '.') }}</strong>
-            </div>
-            <div class="col-6 col-md-3">
-                <small class="d-block" style="color: #b7c8df; font-size: 11px;">Dana Disepakati</small>
-                <strong class="small" style="color: #9ae6b4;">
-                    Rp{{number_format($penawaranDisetujui->jumlah_dana ?? $proposal->dana_dibutuhkan, 0, ',', '.') }}
-                </strong>
-            </div>
-        </div>
-    </div>
-
-    <div class="p-4">
-        {{-- VISUALISASI INFOGRAFIS UTAMA: DONUT PROGRES & KPI --}}
-        <div class="row g-4 align-items-center mb-4">
-            <div class="col-md-4 col-lg-3 text-center">
-                <div class="donut-wrap">
-                    <svg width="156" height="156" viewBox="0 0 156 156" style="transform: rotate(-90deg);">
-                        <circle cx="78" cy="78" r="60" fill="none" stroke="#e9edf4" stroke-width="14" />
-                        <circle cx="78" cy="78" r="60" fill="none"
-                                stroke="{{ $persentase === 100 ? '#2b7a4b' : '#102037' }}"
-                                stroke-width="14"
-                                stroke-linecap="round"
-                                stroke-dasharray="{{ $keliling }}"
-                                stroke-dashoffset="{{ $offset }}" />
-                    </svg>
-                    <div class="donut-center">
-                        <span class="donut-percent">{{ $persentase }}%</span>
-                        <span class="donut-caption">Progres Proyek</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-8 col-lg-9">
-                <h3 class="h6 fw-bold mb-3" style="color: var(--navy);">
-                    <i class="bi bi-pie-chart me-2 text-primary"></i>Target dan Pencapaian Proyek
-                </h3>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-6 col-sm-3">
-                        <div class="infografis-kpi">
-                            <div class="infografis-kpi-value">{{ $totalPekerjaan }}</div>
-                            <div class="infografis-kpi-label">Total Target Pekerjaan</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <div class="infografis-kpi">
-                            <div class="infografis-kpi-value text-success">{{ $totalSelesai }}</div>
-                            <div class="infografis-kpi-label">Pekerjaan Tercapai</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <div class="infografis-kpi">
-                            <div class="infografis-kpi-value text-primary">{{ $ringkasan['total_unit'] }}</div>
-                            <div class="infografis-kpi-label">Total Item Checklist</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <div class="infografis-kpi">
-                            <div class="infografis-kpi-value" style="color: #2b7a4b;">{{ $ringkasan['unit_selesai'] }}</div>
-                            <div class="infografis-kpi-label">Checklist Selesai</div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- BAR DISTRIBUSI STATUS PEKERJAAN --}}
-                <div>
-                    <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-muted">Distribusi Status Pekerjaan</span>
-                        <span class="fw-semibold" style="color: var(--navy);">
-                            {{ $selesai->count() }} Selesai &bull; {{ $berlangsung->count() }} Berlangsung &bull; {{ $belumDikerjakan->count() }} Belum
-                        </span>
-                    </div>
-                    <div class="progress" style="height: 14px; border-radius: 99px; background: #edf1f6;">
-                        @if ($totalPekerjaan > 0)
-                            <div class="progress-bar bg-success" style="width: {{ $pctSelesai }}%;" title="Selesai"></div>
-                            <div class="progress-bar bg-primary" style="width: {{ $pctBerlangsung }}%;" title="Berlangsung"></div>
-                            <div class="progress-bar bg-secondary opacity-50" style="width: {{ $pctBelum }}%;" title="Belum Dikerjakan"></div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- RINCIAN GRAFIK PER PEKERJAAN & SUB-PEKERJAAN --}}
-        <div class="mb-4">
-            <h3 class="h6 fw-bold mb-3" style="color: var(--navy);">
-                <i class="bi bi-bar-chart-steps me-2 text-primary"></i>Progres Detail Pekerjaan &amp; Sub Pekerjaan
-            </h3>
-
-            @if ($pekerjaan->isNotEmpty())
-                <div class="d-flex flex-column gap-3">
-                    @foreach ($pekerjaan as $item)
-                        @php
-                            $prog = $item->ringkasanProgres();
-                        @endphp
-                        <div class="job-bar-row">
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                                <div>
-                                    <strong style="color: var(--navy);">{{ $item->nama_pekerjaan }}</strong>
-                                    <span class="badge bg-light text-dark border ms-2" style="font-size: 11px;">
-                                        Jumlah Pekerjaan: {{ $item->jumlah_pekerjaan ?? $prog['target'] }}
-                                    </span>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="small text-muted">
-                                        {{ $prog['selesai'] }}/{{ $prog['target'] }} item selesai
-                                    </span>
-                                    <span class="badge {{ $item->status === 'selesai' ? 'bg-success' : ($item->status === 'berlangsung' ? 'bg-primary' : 'bg-secondary') }}">
-                                        {{ $prog['persentase'] }}%
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div class="progress mb-2" style="height: 9px; border-radius: 99px; background: #e6ecf5;">
-                                <div class="progress-bar {{ $prog['persentase'] === 100 ? 'bg-success' : 'bg-primary' }}"
-                                     style="width: {{ $prog['persentase'] }}%;"></div>
-                            </div>
-
-                            @if ($item->subPekerjaan->isNotEmpty())
-                                <div class="d-flex flex-wrap gap-2 mt-2">
-                                    @foreach ($item->subPekerjaan as $sub)
-                                        <span class="sub-chip {{ $sub->is_selesai ? 'done' : '' }}">
-                                            <i class="bi {{ $sub->is_selesai ? 'bi-check-circle-fill text-success' : 'bi-circle text-secondary' }}"></i>
-                                            {{ $sub->nama_sub_pekerjaan }}
-                                        </span>
-                                    @endforeach
-                                </div>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="alert alert-light border text-center py-4 mb-0">
-                    <p class="text-muted small mb-0">
-                        @if ($canEditChecklist)
-                            Belum ada checklist pekerjaan yang dibuat untuk proyek ini.
-                        @else
-                            UMKM belum menambahkan rincian checklist pekerjaan untuk proyek ini.
-                        @endif
-                    </p>
-                    @if ($canEditChecklist && $proposal->inovasi)
-                        <a href="{{ route('umkm.inovasi.checklist', $proposal->inovasi->id_inovasi) }}" class="btn btn-sm btn-primary mt-2">
-                            <i class="bi bi-plus-circle me-1"></i> Buat Checklist Program Sekarang
-                        </a>
-                    @endif
-                </div>
-            @endif
-        </div>
-
-        {{-- RINGKASAN 3 KELOMPOK STATUS --}}
-        <div class="row g-3">
-            <div class="col-lg-4">
-                <div class="border rounded-3 p-3 h-100" style="background: #f6fcf8; border-color: #d2eedb !important;">
-                    <h4 class="h6 fw-bold text-success mb-3">
-                        Pekerjaan Selesai ({{ $selesai->count() }})
-                    </h4>
-                    @forelse ($selesai as $item)
-                        <div class="border-bottom py-2 small">
-                            <i class="bi bi-check-circle-fill text-success me-2"></i>
-                            <strong>{{ $item->nama_pekerjaan }}</strong>
-                            <span class="text-muted">({{ $item->jumlah_pekerjaan ?? 1 }})</span>
-                        </div>
-                    @empty
-                        <p class="text-muted small mb-0">Belum ada pekerjaan yang selesai.</p>
-                    @endforelse
-                </div>
-            </div>
-
-            <div class="col-lg-4">
-                <div class="border rounded-3 p-3 h-100" style="background: #f5f9ff; border-color: #d4e3f7 !important;">
-                    <h4 class="h6 fw-bold text-primary mb-3">
-                        Pekerjaan Sedang Berlangsung ({{ $berlangsung->count() }})
-                    </h4>
-                    @forelse ($berlangsung as $item)
-                        <div class="border-bottom py-2 small">
-                            <i class="bi bi-arrow-repeat text-primary me-2"></i>
-                            <strong>{{ $item->nama_pekerjaan }}</strong>
-                            <span class="text-muted">({{ $item->jumlah_pekerjaan ?? 1 }})</span>
-                        </div>
-                    @empty
-                        <p class="text-muted small mb-0">Belum ada pekerjaan yang berlangsung.</p>
-                    @endforelse
-                </div>
-            </div>
-
-            <div class="col-lg-4">
-                <div class="border rounded-3 p-3 h-100" style="background: #f8f9fb; border-color: #e4e8ee !important;">
-                    <h4 class="h6 fw-bold text-secondary mb-3">
-                        Pekerjaan Belum Dikerjakan ({{ $belumDikerjakan->count() }})
-                    </h4>
-                    @forelse ($belumDikerjakan as $item)
-                        <div class="border-bottom py-2 small">
-                            <i class="bi bi-circle text-secondary me-2"></i>
-                            <strong>{{ $item->nama_pekerjaan }}</strong>
-                            <span class="text-muted">({{ $item->jumlah_pekerjaan ?? 1 }})</span>
-                        </div>
-                    @empty
-                        <p class="text-muted small mb-0">Tidak ada pekerjaan yang belum dikerjakan.</p>
-                    @endforelse
-                    
-                </div>
-            </div>
-        </div>
-                {{-- HASIL RATING INVESTOR (JIKA SUDAH DINILAI) --}}
-        @if ($proposal->ratingUmkm)
-            <div class="mt-4 p-3 rounded-3" style="background: #fffbeb; border: 1px solid #fde68a;">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-award-fill text-warning fs-5"></i>
-                        <strong style="color: var(--navy); font-size: 14px;">Penilaian Investor untuk UMKM</strong>
-                    </div>
-                    <div class="d-flex align-items-center gap-1">
-                        @for ($bintang = 1; $bintang <= 5; $bintang++)
-                            <i class="bi {{ $bintang <= $proposal->ratingUmkm->rating ? 'bi-star-fill text-warning' : 'bi-star text-muted' }}"></i>
-                        @endfor
-                        <span class="fw-bold ms-1 small" style="color: var(--navy);">
-                            {{ $proposal->ratingUmkm->rating }}/5
-                        </span>
-                    </div>
-                </div>
-
-                @if ($proposal->ratingUmkm->ulasan)
-                    <p class="mb-1 small text-dark fst-italic">
-                        "{{ $proposal->ratingUmkm->ulasan }}"
-                    </p>
-                @else
-                    <p class="mb-1 small text-muted fst-italic">
-                        Tidak ada deskripsi tambahan.
-                    </p>
+                @if ($canEditChecklist && $proposal->inovasi)
+                    <a href="{{ route('umkm.inovasi.checklist', $proposal->inovasi->id_inovasi) }}">{{ $totalPekerjaan > 0 ? 'Perbarui checklist' : 'Buat checklist' }}</a>
                 @endif
-
-                <small class="text-muted" style="font-size: 11px;">
-                    Dinilai pada {{ $proposal->ratingUmkm->created_at?->format('d M Y, H:i') }}
-                </small>
             </div>
-        @endif
+        </div>
+
+        <dl class="infografis-fakta">
+            @if ($canEditChecklist)
+                <div><dt>Investor</dt><dd>{{ $penawaranDisetujui->investor->nama_investor ?? '-' }}</dd></div>
+            @else
+                <div><dt>UMKM</dt><dd>{{ $proposal->umkm->nama_usaha ?? '-' }}</dd></div>
+            @endif
+            <div><dt>Dana disepakati</dt><dd>{{ $penawaranDisetujui ? $rupiah($penawaranDisetujui->jumlah_dana) : '-' }}</dd></div>
+            <div><dt>Dana dibutuhkan</dt><dd>{{ $rupiah($proposal->dana_dibutuhkan) }}</dd></div>
+            <div><dt>Pekerjaan tuntas</dt><dd>{{ $totalSelesai }} dari {{ $totalPekerjaan }}</dd></div>
+        </dl>
     </div>
-</div>
+
+    {{-- PEKERJAAN MENURUT STATUS --}}
+    @if ($totalPekerjaan > 0)
+        <div class="infografis-bawah">
+            <div class="infografis-bagian" aria-hidden="true">
+                @foreach ([[$selesai, 'tuntas'], [$berlangsung, 'jalan'], [$belumDikerjakan, 'belum']] as [$isi, $jenis])
+                    @if ($isi->isNotEmpty())
+                        <i class="{{ $jenis }}" style="flex: {{ $isi->count() }}"></i>
+                    @endif
+                @endforeach
+            </div>
+
+            @foreach ($kelompok as [$nama, $isi, $jenis])
+                @if ($isi->isNotEmpty())
+                    <section class="infografis-kelompok">
+                        <h3 class="infografis-tanda {{ $jenis }}">{{ $nama }} ({{ $isi->count() }})</h3>
+                        <ul>
+                            @foreach ($isi as $item)
+                                @php $prog = $item->ringkasanProgres(); @endphp
+                                <li class="infografis-pekerjaan">
+                                    <div class="baris">
+                                        <span>{{ $item->nama_pekerjaan }}</span>
+                                        <span class="infografis-jalur" aria-hidden="true"><i class="{{ $jenis }}" style="width: {{ $prog['persentase'] }}%"></i></span>
+                                        <span>{{ $prog['selesai'] }} dari {{ $prog['target'] }} ({{ $prog['persentase'] }}%)</span>
+                                    </div>
+                                    @if ($item->subPekerjaan->isNotEmpty())
+                                        <div class="rinci">
+                                            @foreach ($item->subPekerjaan as $sub)
+                                                <span class="{{ $sub->is_selesai ? 'beres' : '' }}"><i class="bi bi-{{ $sub->is_selesai ? 'check-circle-fill' : 'circle' }}" role="img" aria-label="{{ $sub->is_selesai ? 'Selesai' : 'Belum' }}"></i> {{ $sub->nama_sub_pekerjaan }}</span>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+            @endforeach
+        </div>
+    @endif
+
+    {{-- PENILAIAN INVESTOR --}}
+    @if ($proposal->ratingUmkm)
+        <div class="infografis-bawah infografis-nilai">
+            <h3 class="infografis-judul">Penilaian Investor</h3>
+            <div class="bintang-hasil">
+                @for ($bintang = 1; $bintang <= 5; $bintang++)
+                    <i class="bi {{ $bintang <= $proposal->ratingUmkm->rating ? 'bi-star-fill' : 'bi-star' }}" aria-hidden="true"></i>
+                @endfor
+                <span>{{ $proposal->ratingUmkm->rating }} dari 5</span>
+            </div>
+            <p>{{ $proposal->ratingUmkm->ulasan ?: 'Investor tidak menulis ulasan.' }}</p>
+            <p>Dinilai {{ $proposal->ratingUmkm->created_at?->locale('id')->translatedFormat('j M Y') }}</p>
+        </div>
+    @endif
+</article>

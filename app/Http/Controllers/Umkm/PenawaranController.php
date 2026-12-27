@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Umkm;
 
 use App\Http\Controllers\Controller;
+use App\Models\Investor;
 use App\Models\PenawaranPendanaan;
 use App\Models\RiwayatKolaborasi;
 use Illuminate\Http\Request;
@@ -92,6 +93,17 @@ class PenawaranController extends Controller
                         'Penawaran tidak ditemukan atau sudah tidak tersedia.'
                     );
                 }
+
+                // Dana investor langsung berkurang begitu penawarannya dipilih
+                $investor = Investor::lockForUpdate()->findOrFail($penawaranTerpilih->id_investor);
+
+                if ($investor->dana_tersedia < $penawaranTerpilih->jumlah_dana) {
+                    throw new \Exception(
+                        'Dana investor ini sudah tidak cukup. Pilih penawaran lain.'
+                    );
+                }
+
+                $investor->decrement('dana_tersedia', $penawaranTerpilih->jumlah_dana);
 
                 PenawaranPendanaan::where(
                     'id_penawaran',

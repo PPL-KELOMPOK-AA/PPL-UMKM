@@ -1,106 +1,95 @@
 @extends('layouts.pemerintah')
 
-@section('title', 'Pantau Kolaborasi')
-@section('navbar-title', 'Kolaborasi')
+@section('title', 'Kolaborasi')
+
+@php
+    $rupiah = fn ($nilai) => 'Rp' . number_format((float) $nilai, 0, ',', '.');
+
+    // Nama status dari sudut pandang pemerintah, dibuat pendek supaya muat di lencana
+    $namaStatus = [
+        \App\Models\PenawaranPendanaan::STATUS_MENUNGGU => 'Menunggu UMKM',
+        \App\Models\PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH => 'Perlu ditinjau',
+        \App\Models\PenawaranPendanaan::STATUS_DISETUJUI => 'Berjalan',
+        \App\Models\PenawaranPendanaan::STATUS_REVISI => 'Perlu revisi',
+        \App\Models\PenawaranPendanaan::STATUS_DITOLAK => 'Ditolak',
+        \App\Models\PenawaranPendanaan::STATUS_TIDAK_DIPILIH => 'Tidak dipilih',
+    ];
+    $perluDitinjau = $ringkasan[\App\Models\PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH]['jumlah'];
+@endphp
 
 @section('content')
 
 <div class="page-heading">
-    <h1>Pantau Kolaborasi UMKM &amp; Investor</h1>
-    <p>Pantau seluruh penawaran pendanaan, tinjau kesesuaian regulasi, dan putuskan kelayakan kolaborasi.</p>
+    <h1>Kolaborasi</h1>
+    <p>Semua penawaran investor ke UMKM. @if ($perluDitinjau > 0)<a href="{{ route('pemerintah.kolaborasi.index', ['status' => \App\Models\PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH]) }}" class="tautan-teks">{{ $perluDitinjau }} perlu ditinjau</a>@else Tidak ada yang perlu ditinjau.@endif</p>
 </div>
 
-{{-- NOTIFIKASI FLASH --}}
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3" role="alert" style="border-radius: 12px;">
-        <i class="bi bi-check-circle-fill me-2 fs-5"></i>
-        <div>{{ session('success') }}</div>
-        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif
 
-{{-- FILTER STATUS --}}
-<div class="d-flex flex-wrap gap-2 mb-3">
-    <a href="{{ route('pemerintah.kolaborasi.index', array_filter(['q' => $cari])) }}"
-       class="btn btn-sm {{ $filter === null ? 'btn-dark' : 'btn-outline-secondary' }}"
-       style="border-radius: 999px; font-size: 12px;">
-        Semua ({{ $totalSemua }})
-    </a>
-    @foreach($statusMeta as $status => $meta)
-        <a href="{{ route('pemerintah.kolaborasi.index', array_filter(['status' => $status, 'q' => $cari])) }}"
-           class="btn btn-sm {{ $filter === $status ? 'btn-dark' : 'btn-outline-secondary' }}"
-           style="border-radius: 999px; font-size: 12px;">
-            {{ $meta['label'] }} ({{ $ringkasan[$status]['jumlah'] }})
-        </a>
-    @endforeach
-</div>
+<form method="GET" action="{{ route('pemerintah.kolaborasi.index') }}" class="form-saring" role="search">
+    <div class="cari">
+        <label for="q" class="form-label">Cari</label>
+        <input type="search" id="q" name="q" value="{{ $cari }}" class="form-control" placeholder="Nama UMKM, investor, atau inovasi">
+    </div>
+    <div style="flex-basis: 230px">
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">Semua ({{ $totalSemua }})</option>
+            @foreach ($statusMeta as $status => $meta)
+                <option value="{{ $status }}" @selected($filter === $status)>{{ $namaStatus[$status] ?? $meta['label'] }} ({{ $ringkasan[$status]['jumlah'] }})</option>
+            @endforeach
+        </select>
+    </div>
+    <button type="submit" class="btn-dashboard">Tampilkan</button>
+</form>
 
-<div class="dashboard-card table-card" style="margin-top: 0;">
-    <div class="table-card-header">
-        <div>
-            <h2>Daftar Penawaran &amp; Kolaborasi</h2>
-            <p>Diurutkan dari aktivitas terbaru.</p>
-        </div>
-
-        <form method="GET" action="{{ route('pemerintah.kolaborasi.index') }}" class="d-flex gap-2">
-            @if($filter)
-                <input type="hidden" name="status" value="{{ $filter }}">
+<section class="kartu" aria-label="Daftar kolaborasi">
+    @if ($penawarans->isEmpty())
+        <div class="kosong">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <h2>Tidak ada data kolaborasi yang sesuai.</h2>
+            @if ($filter || $cari !== '')
+                <p>Coba kata lain atau pilih semua status.</p>
+                <a href="{{ route('pemerintah.kolaborasi.index') }}" class="btn-dashboard">Lihat semua kolaborasi</a>
+            @else
+                <p>Penawaran dari investor akan muncul di sini.</p>
             @endif
-            <input type="text" name="q" value="{{ $cari }}" class="form-control form-control-sm"
-                   placeholder="Cari UMKM / investor / inovasi" style="min-width: 240px; border-radius: 10px;">
-            <button class="btn btn-sm btn-dark" style="border-radius: 10px;"><i class="bi bi-search"></i></button>
-        </form>
-    </div>
-
-    <div class="table-responsive">
-        <table class="dashboard-table">
-            <thead>
-                <tr>
-                    <th>Nama UMKM</th>
-                    <th>Nama Investor</th>
-                    <th>Nama Inovasi</th>
-                    <th>Dana</th>
-                    <th>Tgl. Penawaran</th>
-                    <th>Aktivitas Terakhir</th>
-                    <th>Status</th>
-                    <th style="text-align: right;">Aksi</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse($penawarans as $p)
-                    <tr>
-                        <td>{{ $p->proposal->umkm->nama_usaha ?? '-' }}</td>
-                        <td>{{ $p->investor->nama_investor ?? '-' }}</td>
-                        <td>{{ $p->proposal->judul ?? '-' }}</td>
-                        <td>Rp{{number_format($p->jumlah_dana, 0, ',', '.') }}</td>
-                        <td>{{ $p->tanggal_penawaran ? $p->tanggal_penawaran->format('d M Y') : '-' }}</td>
-                        <td>{{ $p->updated_at ? $p->updated_at->format('d M Y, H:i') : '-' }}</td>
-                        <td><span class="status-badge {{ $p->status_badge }}">{{ $p->status_label }}</span></td>
-                        <td style="text-align: right;">
-                            <a href="{{ route('pemerintah.kolaborasi.show', $p->id_penawaran) }}"
-                               class="btn-dashboard"
-                               style="padding: 7px 14px; font-size: 11px;">
-                                <i class="bi bi-clipboard-check"></i> Tinjau
-                            </a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="empty-state">
-                            <i class="bi bi-folder2-open"></i>
-                            <p>Tidak ada data kolaborasi yang sesuai.</p>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    @if($penawarans->hasPages())
-        <div class="p-3">
-            {{ $penawarans->links('pagination::bootstrap-5') }}
         </div>
+    @else
+        <ul class="daftar-tinjau">
+            @foreach ($penawarans as $p)
+                @php
+                    $tinjau = $p->status === \App\Models\PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH;
+                    $judul = $p->proposal->judul ?? 'Proposal tidak tersedia';
+                @endphp
+                <li>
+                    <span class="judul">{{ $judul }} <small>UMKM: {{ $p->proposal->umkm->nama_usaha ?? 'tidak tersedia' }}</small></span>
+                    <span><small>Investor</small> {{ $p->investor->nama_investor ?? 'Tidak tersedia' }}</span>
+                    <span class="angka"><small>Dana ditawarkan</small> {{ $rupiah($p->jumlah_dana) }} <small>{{ $p->tanggal_penawaran?->locale('id')->translatedFormat('j M Y') }}</small></span>
+                    <span><span class="status-badge {{ $p->status_badge }}">{{ $namaStatus[$p->status] ?? $p->status_label }}</span></span>
+                    <a href="{{ route('pemerintah.kolaborasi.show', $p->id_penawaran) }}" class="tombol-daftar {{ $tinjau ? 'penting' : '' }}"
+                       aria-label="{{ $tinjau ? 'Tinjau' : 'Lihat detail' }} {{ $judul }}, investor {{ $p->investor->nama_investor ?? 'tidak tersedia' }}">{{ $tinjau ? 'Tinjau' : 'Lihat detail' }}</a>
+                </li>
+            @endforeach
+        </ul>
     @endif
-</div>
+</section>
+
+@if ($penawarans->hasPages())
+    <nav class="halaman" aria-label="Halaman">
+        @if (! $penawarans->onFirstPage())
+            <a href="{{ $penawarans->previousPageUrl() }}" class="tombol-daftar" rel="prev">Sebelumnya</a>
+        @endif
+        <span>Halaman {{ $penawarans->currentPage() }} dari {{ $penawarans->lastPage() }}</span>
+        @if ($penawarans->hasMorePages())
+            <a href="{{ $penawarans->nextPageUrl() }}" class="tombol-daftar" rel="next">Berikutnya</a>
+        @endif
+    </nav>
+@endif
+
 @endsection

@@ -1,264 +1,226 @@
 @extends('layouts.investor')
 
 @section('title', 'Daftar Inovasi')
-@section('navbar-title', 'Daftar Inovasi')
 
-@section('content')
+@php
+    $rupiah = fn ($nilai) => 'Rp' . number_format((float) $nilai, 0, ',', '.');
+    $disaring = request()->filled('q') || request()->filled('bidang');
+@endphp
 
+@push('styles')
 <style>
-    .proposal-toolbar {
+    .saring-inovasi {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
-        padding: 14px;
-        margin-bottom: 14px;
-    }
-    .p-done {
-    color: #1f7a45;
-    font-size: 12px;
-    font-weight: 600;
-}
-    .tab-bar {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-}
-    .tab-item {
-        padding: 10px 16px;
-        margin-bottom: -1px;
-        border-bottom: 2px solid transparent;
-        color: var(--text-muted);
-        font-size: 13px;
-        font-weight: 600;
-    }
-    .tab-item:hover { color: var(--navy); }
-    .tab-item.active {
-        color: var(--navy);
-        border-bottom-color: var(--blue);
-    }
-    .search-box {
-        position: relative;
-        flex: 1;
-        min-width: 220px;
-    }
-    .search-box i {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--text-muted);
-    }
-    .search-box input,
-    .filter-select {
-        width: 100%;
-        height: 44px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: #fafbfd;
-        color: var(--text-dark);
-        font-size: 13px;
-        outline: none;
-    }
-    .search-box input { padding: 0 14px 0 40px; }
-    .filter-select { width: 220px; padding: 0 14px; }
-    .search-box input:focus,
-    .filter-select:focus {
-        border-color: var(--blue);
-        box-shadow: 0 0 0 3px var(--blue-soft);
-    }
-    .result-info {
-        margin-bottom: 18px;
-        color: var(--text-muted);
-        font-size: 12px;
+        margin-bottom: 24px;
     }
 
-    .proposal-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 16px;
+    .saring-inovasi .kotak-cari {
+        width: auto;
+        flex: 1 1 260px;
     }
-    .p-card {
+
+    .saring-inovasi .form-select {
+        width: 230px;
+        min-height: 50px;
+        padding-left: 20px;
+        border-radius: 999px;
+        background-color: var(--white);
+    }
+
+    .saring-inovasi .btn-dashboard {
+        min-height: 50px;
+        padding: 10px 26px;
+    }
+
+    .kepala-saring {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px 24px;
+        margin-bottom: 16px;
+    }
+
+    .kepala-saring .saringan {
+        margin: 0;
+    }
+
+    .info-hasil {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    .info-hasil strong {
+        color: var(--navy);
+    }
+
+    .deret-inovasi {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+        gap: 24px;
+    }
+
+    .kartu-inovasi {
         display: flex;
         flex-direction: column;
-        padding: 20px 22px;
-        border-radius: 12px;
-        color: inherit;
-        transition: border-color 0.15s ease;
+        color: var(--text-muted);
+        font-size: 14px;
     }
-    .p-card:hover { border-color: var(--blue); color: inherit; }
 
-    .p-top {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        font-size: 12px;
-    }
-    .p-umkm { color: var(--text-dark); font-weight: 600; }
-    .p-bidang { color: var(--text-muted); }
-
-    .p-title {
-        margin: 10px 0 6px;
+    .kartu-inovasi .usaha strong {
+        display: block;
         color: var(--navy);
-        font-size: 16px;
         font-weight: 600;
-        line-height: 1.4;
     }
-    .p-desc {
+
+    .kartu-inovasi h2 {
+        margin: 14px 0 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .kartu-inovasi .uraian {
         display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
         overflow: hidden;
         margin: 0 0 18px;
-        color: var(--text-muted);
-        font-size: 12.5px;
-        line-height: 1.7;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
-    .p-foot {
+
+    .kartu-inovasi .bawah {
         display: flex;
-        justify-content: space-between;
         align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
         margin-top: auto;
-        padding-top: 14px;
+        padding-top: 18px;
         border-top: 1px solid var(--border);
-    }
-    
-    .p-label { 
-        color: var(--text-muted); 
-        font-size: 11px; 
-    }
-
-    .p-dana { 
-        color: var(--navy); 
-        font-size: 16px; 
-        font-weight: 700; 
-    }
-
-    .p-date {
-        color: var(--text-muted); 
-        font-size: 12px; 
-    }
-
-        .p-card-off {
-        background: #f7f8fa;
-        pointer-events: none;
-    }
-
-    .p-card-off .p-title,
-    .p-card-off .p-dana,
-    .p-card-off .p-umkm { 
-        color: #9aa5b5; 
-    }
-
-    .p-warn {
-        color: #bc2c2c;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .empty-box {
-        padding: 50px 20px;
-        text-align: center;
-        color: var(--text-muted);
         font-size: 13px;
     }
+
+    .kartu-inovasi .bawah strong {
+        display: block;
+        color: var(--navy);
+        font-size: 18px;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kartu-inovasi .tanda {
+        margin: 12px 0 0;
+        font-size: 13px;
+    }
+
+    .halaman {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 28px;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    @media (max-width: 575.98px) {
+        .saring-inovasi .form-select {
+            width: auto;
+            flex: 1;
+        }
+    }
 </style>
+@endpush
+
+@section('content')
 
 <div class="page-heading">
     <h1>Daftar Inovasi</h1>
-    <p>Proposal dari UMKM yang sedang mencari pendanaan.</p>
+    <p>Proposal yang belum memilih investor, diurutkan dari kebutuhan dana terkecil.</p>
 </div>
 
-<div class="tab-bar">
-    <a href="{{ request()->fullUrlWithQuery(['tab' => 'belum', 'page' => null]) }}"
-       class="tab-item {{ $tab === 'belum' ? 'active' : '' }}">Belum diajukan</a>
-    <a href="{{ request()->fullUrlWithQuery(['tab' => 'sudah', 'page' => null]) }}"
-       class="tab-item {{ $tab === 'sudah' ? 'active' : '' }}">Sudah diajukan</a>
-    <a href="{{ request()->fullUrlWithQuery(['tab' => 'semua', 'page' => null]) }}"
-       class="tab-item {{ $tab === 'semua' ? 'active' : '' }}">Semua</a>
+@if (session('error'))
+    <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+@endif
+
+<div class="kepala-saring">
+<nav class="saringan" aria-label="Saring proposal">
+    @foreach (['belum' => 'Belum ditawar', 'sudah' => 'Sudah kamu tawar', 'semua' => 'Semua'] as $kode => $nama)
+        <a href="{{ request()->fullUrlWithQuery(['tab' => $kode, 'page' => null]) }}" @if ($tab === $kode) aria-current="true" @endif>{{ $nama }}</a>
+    @endforeach
+</nav>
+<p class="info-hasil">{{ $proposals->total() }} proposal. Dana tersediamu <strong>{{ $rupiah($danaInvestor) }}</strong></p>
 </div>
 
-{{-- Cari, filt --}}
-<form method="GET" class="dashboard-card proposal-toolbar">
+<form method="GET" class="saring-inovasi" role="search">
     <input type="hidden" name="tab" value="{{ $tab }}">
-    <div class="search-box">
-        <i class="bi bi-search"></i>
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul proposal">
+    <div class="kotak-cari">
+        <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari judul proposal" placeholder="Cari judul proposal">
+        <i class="bi bi-search" aria-hidden="true"></i>
     </div>
-
-    <select name="bidang" class="filter-select" onchange="this.form.submit()">
+    <select name="bidang" class="form-select" aria-label="Bidang usaha">
         <option value="">Semua bidang usaha</option>
         @foreach ($bidangList as $bidang)
-            <option value="{{ $bidang }}" {{ request('bidang') == $bidang ? 'selected' : '' }}>
-                {{ $bidang }}
-            </option>
+            <option value="{{ $bidang }}" @selected(request('bidang') == $bidang)>{{ $bidang }}</option>
         @endforeach
     </select>
-
     <button type="submit" class="btn-dashboard">Cari</button>
 </form>
 
-<div class="result-info">
-    {{ $proposals->total() }} proposal ditemukan. Dana tersedia kamu Rp{{number_format($danaInvestor, 0, ',', '.') }}
-</div>
-
-
-@if ($proposals->count() > 0)
-    <div class="proposal-grid">
-        @foreach ($proposals as $p)
-    @php
-        $cukup    = $danaInvestor >= $p->dana_dibutuhkan;
-        $diajukan = in_array($p->id_proposal, $sudahDiajukan);
-        $aktif    = $diajukan || $cukup;
-
-        $link = $diajukan
-            ? route('investor.penawaran.index')
-            : ($cukup ? route('investor.proposal.show', $p->id_proposal) : '#');
-    @endphp
-
-    <a href="{{ $link }}"
-       class="dashboard-card p-card {{ $aktif ? '' : 'p-card-off' }}"
-       @if (!$aktif) tabindex="-1" aria-disabled="true" @endif>
-
-        <div class="p-top">
-            <span class="p-umkm">{{ $p->nama_usaha }}</span>
-            <span class="p-bidang">{{ $p->bidang_usaha }}</span>
-        </div>
-
-        <h3 class="p-title">{{ $p->judul }}</h3>
-        <p class="p-desc">{{ $p->deskripsi_inovasi }}</p>
-
-        <div class="p-foot">
-            <div>
-                <div class="p-label">Dana dibutuhkan</div>
-                <div class="p-dana">Rp{{number_format($p->dana_dibutuhkan, 0, ',', '.') }}</div>
-            </div>
-
-            @if ($diajukan)
-                <div class="p-done">Sudah kamu ajukan</div>
-            @elseif ($cukup)
-                <div class="p-date">
-                    {{ \Carbon\Carbon::parse($p->tanggal_pengajuan)->format('d M Y') }}
-                </div>
-            @else
-                <div class="p-warn">Dana kamu belum cukup</div>
-            @endif
-        </div>
-    </a>
-        @endforeach
-    </div>
-@else
-    <div class="dashboard-card empty-box">
-        @if ($tab === 'sudah')
-            Kamu belum mengajukan penawaran ke proposal mana pun.
+@if ($proposals->isEmpty())
+    <div class="kartu kosong">
+        <i class="bi bi-lightbulb" aria-hidden="true"></i>
+        @if ($disaring)
+            <h2>Tidak ada proposal yang cocok</h2>
+            <p>Coba kata lain atau pilih semua bidang usaha.</p>
+            <a href="{{ route('investor.proposal', ['tab' => $tab]) }}" class="btn-dashboard">Hapus pencarian</a>
+        @elseif ($tab === 'sudah')
+            <h2>Tidak ada penawaran yang menunggu</h2>
+            <p>Proposal yang kamu tawar tampil di sini sampai UMKM memilih investor.</p>
+            <a href="{{ route('investor.proposal') }}" class="btn-dashboard">Cari proposal</a>
         @elseif ($tab === 'belum')
-            Semua proposal sudah kamu ajukan.
+            <h2>Tidak ada proposal baru</h2>
+            <p>Semua proposal yang masih terbuka sudah kamu tawar.</p>
+            <a href="{{ route('investor.penawaran.index') }}" class="btn-dashboard">Lihat penawaranmu</a>
         @else
-            Tidak ada proposal yang cocok dengan pencarianmu.
+            <h2>Belum ada proposal</h2>
+            <p>Proposal dari UMKM terverifikasi akan muncul di sini.</p>
         @endif
     </div>
+@else
+    <div class="deret-inovasi">
+        @foreach ($proposals as $p)
+            @php $diajukan = in_array($p->id_proposal, $sudahDiajukan); @endphp
+            <article class="kartu kartu-inovasi">
+                <div class="usaha"><strong>{{ $p->nama_usaha }}</strong> Bidang {{ $p->bidang_usaha }}</div>
+                <h2>{{ $p->judul }}</h2>
+                <p class="uraian">{{ $p->deskripsi_inovasi }}</p>
+                <div class="bawah">
+                    <div>Dana dibutuhkan <strong>{{ $rupiah($p->dana_dibutuhkan) }}</strong></div>
+                    <a href="{{ $diajukan ? route('investor.penawaran.index') : route('investor.proposal.show', $p->id_proposal) }}" class="tombol-daftar"
+                       aria-label="{{ $diajukan ? 'Lihat penawaranmu untuk' : 'Lihat proposal' }} {{ $p->judul }}, {{ $p->nama_usaha }}">{{ $diajukan ? 'Lihat penawaranmu' : 'Lihat proposal' }}</a>
+                </div>
+                @if (! $diajukan && $danaInvestor < $p->dana_dibutuhkan)
+                    <p class="tanda">Danamu belum cukup untuk proposal ini.</p>
+                @endif
+            </article>
+        @endforeach
+    </div>
+
+    @if ($proposals->hasPages())
+        <nav class="halaman" aria-label="Halaman">
+            @if (! $proposals->onFirstPage())
+                <a href="{{ $proposals->previousPageUrl() }}" class="tombol-daftar" rel="prev">Sebelumnya</a>
+            @endif
+            <span>Halaman {{ $proposals->currentPage() }} dari {{ $proposals->lastPage() }}</span>
+            @if ($proposals->hasMorePages())
+                <a href="{{ $proposals->nextPageUrl() }}" class="tombol-daftar" rel="next">Berikutnya</a>
+            @endif
+        </nav>
+    @endif
 @endif
-<div class="mt-4">
-    {{ $proposals->links() }}
-</div>
+
 @endsection

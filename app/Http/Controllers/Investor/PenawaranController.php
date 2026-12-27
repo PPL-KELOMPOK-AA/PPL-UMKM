@@ -39,6 +39,10 @@ class PenawaranController extends Controller
             return $this->redirectSudahMengajukan();
         }
 
+        if (Proposal::findOrFail($id)->sudahMemilihInvestor()) {
+            return $this->redirectSudahMemilihInvestor();
+        }
+
         return view('investor.penawaran.create', compact('proposal', 'danaInvestor'));
     }
 
@@ -62,6 +66,10 @@ class PenawaranController extends Controller
 
         if ($this->sudahMengajukan($proposal->id_proposal)) {
             return $this->redirectSudahMengajukan();
+        }
+
+        if ($proposal->sudahMemilihInvestor()) {
+            return $this->redirectSudahMemilihInvestor();
         }
 
         $penawaran = PenawaranPendanaan::create([
@@ -130,6 +138,12 @@ class PenawaranController extends Controller
     {
         return redirect()->route('investor.penawaran.index')
             ->with('error', 'Kamu sudah mengajukan penawaran untuk proposal ini.');
+    }
+
+    private function redirectSudahMemilihInvestor(): RedirectResponse
+    {
+        return redirect()->route('investor.proposal')
+            ->with('error', 'UMKM sudah memilih investor untuk proposal ini, jadi tidak bisa ditawar lagi.');
     }
 
     // SCRUM-19: catat ke riwayat aktivitas kolaborasi

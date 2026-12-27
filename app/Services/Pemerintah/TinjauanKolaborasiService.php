@@ -23,6 +23,7 @@ class TinjauanKolaborasiService
         $statusSebelum = $penawaran->status;
 
         $this->perbaruiStatusPenawaran($penawaran, $data, $usernamePemerintah);
+        $this->sesuaikanDanaInvestor($penawaran, $statusSebelum);
         $this->catatRiwayatTinjauan($penawaran, $data, $statusSebelum, $usernamePemerintah);
         $this->aktifkanKolaborasiJikaDisetujui($penawaran, $data['status']);
 
@@ -45,6 +46,21 @@ class TinjauanKolaborasiService
         $penawaran->ditinjau_pada = now();
         $penawaran->ditinjau_oleh = $usernamePemerintah;
         $penawaran->save();
+    }
+
+    /**
+     * Mengembalikan dana investor kalau ditolak, dan memotongnya lagi kalau penolakannya dibatalkan.
+     */
+    private function sesuaikanDanaInvestor(PenawaranPendanaan $penawaran, ?string $statusSebelum): void
+    {
+        $sebelumnyaDitolak = $statusSebelum === PenawaranPendanaan::STATUS_DITOLAK;
+        $sekarangDitolak = $penawaran->status === PenawaranPendanaan::STATUS_DITOLAK;
+
+        if ($sekarangDitolak && ! $sebelumnyaDitolak) {
+            $penawaran->investor->increment('dana_tersedia', $penawaran->jumlah_dana);
+        } elseif ($sebelumnyaDitolak && ! $sekarangDitolak) {
+            $penawaran->investor->decrement('dana_tersedia', $penawaran->jumlah_dana);
+        }
     }
 
     /**

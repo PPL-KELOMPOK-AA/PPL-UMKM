@@ -80,6 +80,18 @@ class InvestorAuthController extends Controller
                     'Lembaga',
                 ]),
             ],
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'max' => ':attribute maksimal :max karakter.',
+            'username.unique' => 'Username ini sudah dipakai.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak sama.',
+            'jenis_investor.in' => 'Pilih salah satu jenis investor.',
+        ], [
+            'nama_investor' => 'Nama investor',
+            'jenis_investor' => 'Jenis investor',
+            'username' => 'Username',
+            'password' => 'Password',
         ]);
 
         DB::table('investors')->insert([

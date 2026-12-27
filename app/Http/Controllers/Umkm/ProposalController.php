@@ -32,7 +32,7 @@ class ProposalController extends Controller
             'dana_dibutuhkan.min'        => 'Target dana minimal adalah Rp 1.000.',
         ]);
 
-        $filePath = $request->file('file_proposal')->store('proposals', 'public');
+        $filePath = $this->simpanFile($request, 'file_proposal', 'proposals');
 
         Proposal::create([
             'id_UMKM'           => session('auth_id'),

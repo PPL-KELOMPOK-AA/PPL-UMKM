@@ -25,8 +25,8 @@ class DashboardController extends Controller
             return redirect()->route('login.pilih');
         }
 
-        // Total inovasi/proposal dari UMKM terverifikasi yang tersedia di platform
-        $totalInovasi = Proposal::whereHas('umkm', fn ($q) => $q->terverifikasi())->count();
+        // Total inovasi/proposal dari UMKM terverifikasi yang masih bisa ditawar
+        $totalInovasi = Proposal::whereHas('umkm', fn ($q) => $q->terverifikasi())->belumMemilihInvestor()->count();
 
         // Kerja sama pendanaan milik investor ini yang telah disetujui pemerintah (sedang berjalan)
         $investasiBerjalan = PenawaranPendanaan::with([
@@ -41,8 +41,10 @@ class DashboardController extends Controller
 
         $investasiBerjalanCount = $investasiBerjalan->count();
 
-        // Proposal/inovasi dengan jumlah penawaran terbanyak
+        // Proposal/inovasi yang masih bisa ditawar dengan jumlah penawaran terbanyak
         $penawaranTerbanyak = Proposal::select('proposals.id_proposal', 'proposals.judul')
+            ->whereHas('umkm', fn ($q) => $q->terverifikasi())
+            ->belumMemilihInvestor()
             ->join('penawaran_pendanaans', 'proposals.id_proposal', '=', 'penawaran_pendanaans.id_proposal')
             ->groupBy('proposals.id_proposal', 'proposals.judul')
             ->orderByRaw('COUNT(penawaran_pendanaans.id_penawaran) DESC')

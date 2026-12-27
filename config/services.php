@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Tempat file upload. Dua nilai ini bukan rahasia, jadi aman ditulis di sini.
+    // Kalau cloud_name kosong, file disimpan di storage/app/public.
+    'cloudinary' => [
+        'cloud_name' => env('CLOUDINARY_CLOUD_NAME', 'r1hgvvjg'),
+        'upload_preset' => env('CLOUDINARY_UPLOAD_PRESET', 'mitraumkm'),
+    ],
+
 ];

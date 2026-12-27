@@ -1,85 +1,55 @@
 @extends('layouts.umkm')
 
-@section('title', 'Profil Akun')
-@section('navbar-title', 'Profil Akun')
+@section('title', 'Profil Usaha')
+@section('navbar-title', 'Profil Usaha')
+
+@php
+    $status = $umkm->status_verifikasi ?? 'Menunggu Verifikasi';
+
+    [$jenisStatus, $arti] = match ($status) {
+        'Terverifikasi' => ['', 'Kalau data di atas diubah, statusnya kembali ke Menunggu Verifikasi dan menu proposal terkunci sampai disetujui lagi.'],
+        'Ditolak' => ['rejected', 'Status dikelola oleh pemerintah.'],
+        default => ['pending', 'Pemerintah sedang memeriksa data usahamu. Menu proposal, riwayat, dan regulasi terbuka setelah disetujui.'],
+    };
+@endphp
+
+@push('styles')
+<style>
+    .isian > .judul-password,
+    .isian > .pemisah {
+        margin: 4px 0 0;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+    }
+
+    .isian > .judul-password {
+        color: var(--navy);
+        font-size: 16px;
+        font-weight: 700;
+    }
+</style>
+@endpush
 
 @section('content')
 
 <div class="page-heading">
-    <h1>Profil Akun</h1>
-    <p>Kelola informasi akun dan identitas usaha kamu.</p>
+    <h1>Profil Usaha</h1>
+    <p>Kelola data usaha dan akunmu.</p>
 </div>
 
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 12px;">
-        {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
+@foreach (['error' => 'danger', 'success' => 'success', 'success_akun' => 'success'] as $kunci => $warna)
+    @if (session($kunci))
+        <div class="alert alert-{{ $warna }} alert-dismissible fade show" role="alert">
+            {{ session($kunci) }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
+@endforeach
+
+@if ($errors->any())
+    <div class="alert alert-danger" role="alert">Belum tersimpan. Periksa kolom yang ditandai merah.</div>
 @endif
 
-<div class="dashboard-card p-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3>Informasi Akun UMKM</h3>
-            <p class="text-muted mb-0">
-                Informasi akun yang terdaftar pada MitraUMKM.
-            </p>
-        </div>
-
-        <a href="{{ route('umkm.profil.edit') }}"
-           class="btn btn-primary">
-            Edit Profil
-        </a>
-    </div>
-
-    <div class="row">
-        <div class="col-md-6 mb-3">
-            <label class="text-muted">Username</label>
-            <p class="fw-semibold">{{ $umkm->username }}</p>
-        </div>
-
-        <div class="col-md-6 mb-3">
-            <label class="text-muted">Nama Usaha</label>
-            <p class="fw-semibold">{{ $umkm->nama_usaha }}</p>
-        </div>
-
-        <div class="col-md-6 mb-3">
-            <label class="text-muted">Nomor Induk Berusaha (NIB)</label>
-            <p class="fw-semibold">{{ $umkm->NIB }}</p>
-        </div>
-
-        <div class="col-md-6 mb-3">
-            <label class="text-muted">Bidang Usaha</label>
-            <p class="fw-semibold">{{ $umkm->bidang_usaha }}</p>
-        </div>
-
-        <div class="col-md-12 mb-3">
-            <label class="text-muted">Alamat</label>
-            <p class="fw-semibold">{{ $umkm->alamat }}</p>
-        </div>
-
-        <div class="col-md-6 mb-3">
-            <label class="text-muted">Status Verifikasi</label>
-            <p class="fw-semibold">
-                @if($umkm->status_verifikasi === 'Terverifikasi')
-                    <span class="badge bg-success">Terverifikasi</span>
-                @elseif($umkm->status_verifikasi === 'Ditolak')
-                    <span class="badge bg-danger">Ditolak</span>
-                @else
-                    <span class="badge bg-warning text-dark">Menunggu Verifikasi</span>
-                @endif
-            </p>
-        </div>
-
-        @if($umkm->status_verifikasi === 'Ditolak' && !empty($umkm->catatan_verifikasi))
-            <div class="col-md-12 mb-3">
-                <div class="alert alert-danger mb-0" style="border-radius: 12px;">
-                    <strong>Alasan penolakan:</strong> {{ $umkm->catatan_verifikasi }}
-                    <div class="small mt-1">Perbaiki data di <a href="{{ route('umkm.profil.edit') }}">Edit Profil</a> untuk mengajukan ulang verifikasi.</div>
-                </div>
-            </div>
-        @endif
-    </div>
-</div>
+@include('umkm.profil-edit')
 
 @endsection

@@ -26,6 +26,16 @@ use App\Http\Controllers\Umkm\ProfilController as UmkmProfilController;
 use App\Http\Controllers\Umkm\ProposalController as UmkmProposalController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+// ========================================== FILE UPLOAD ==========================================
+
+// Dokumen proposal dan gambar inovasi, tetap terbuka walau storage:link belum dijalankan
+Route::get('/storage/{path}', function ($path) {
+    abort_unless(Storage::disk('public')->exists($path), 404);
+
+    return Storage::disk('public')->response($path);
+})->where('path', '(proposals|inovasi)/[A-Za-z0-9._-]+')->name('berkas');
 
 // ========================================== HALAMAN LOGIN ==========================================
 
@@ -108,6 +118,9 @@ Route::get('/umkm/profil/edit', [UmkmProfilController::class, 'edit'])
 
 Route::put('/umkm/profil/update', [UmkmProfilController::class, 'update'])
     ->name('umkm.profil.update');
+
+Route::post('/umkm/akun', [UmkmProfilController::class, 'updateAkun'])
+    ->name('umkm.akun.update');
 
 // ========================================== KATALOG INOVASI UMKM ==========================================
 
