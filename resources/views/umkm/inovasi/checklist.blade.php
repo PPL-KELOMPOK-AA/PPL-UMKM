@@ -1,312 +1,239 @@
 @extends('layouts.umkm')
 
-@section('title', 'Checklist Program Proyek')
-@section('navbar-title', 'Checklist Program Proyek')
+@section('title', 'Checklist Proyek')
+@section('navbar-title', 'Inovasi Saya')
 
-@section('content')
-
+@push('styles')
 <style>
-    .checklist-hero {
-        background: var(--white);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 24px;
+    .ringkas-proyek {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+        gap: 24px 48px;
+        align-items: center;
         margin-bottom: 24px;
     }
 
-    .checklist-card {
-        background: var(--white);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 22px;
-        margin-bottom: 18px;
+    .ringkas-proyek .data-baris {
+        margin: 0;
+    }
+
+    .ringkas-proyek .data-baris > div {
+        padding: 9px 0;
+        border-top: 0;
+    }
+
+    .ringkas-proyek .angka {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    .ringkas-proyek .angka strong {
+        color: var(--navy);
+        font-size: 34px;
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+    }
+
+    .ringkas-proyek .bawah {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 24px;
+        margin: 12px 0 0;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    .ringkas-proyek .bawah strong {
+        color: var(--navy);
+    }
+
+    .pekerjaan-judul h3 {
+        margin: 0;
+        color: var(--navy);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        overflow-wrap: anywhere;
+    }
+
+    .pekerjaan-counter {
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    .sub-daftar {
+        margin: 4px 0 16px;
     }
 
     .sub-item-row {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 12px;
-        padding: 10px 14px;
-        border: 1px solid #eef2f6;
-        border-radius: 10px;
-        background: #fafbfd;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .sub-item-row.done {
-        background: #f0f9f3;
-        border-color: #cbead6;
+        border-bottom: 1px solid var(--border);
     }
 
     .sub-item-label {
+        min-height: 48px;
+        min-width: 0;
+        flex: 1;
         display: flex;
         align-items: center;
-        gap: 10px;
-        flex: 1;
-        margin: 0;
+        gap: 14px;
+        padding: 8px 0;
+        color: var(--navy);
         cursor: pointer;
-        font-size: 13px;
-        color: var(--text-dark);
+        overflow-wrap: anywhere;
     }
 
     .sub-item-row.done .sub-item-text {
+        color: var(--text-muted);
         text-decoration: line-through;
-        color: #5a7a65;
     }
 
     .check-box-lg {
-        width: 19px;
-        height: 19px;
-        cursor: pointer;
-        accent-color: #2b7a4b;
+        width: 22px;
+        height: 22px;
         flex-shrink: 0;
+        accent-color: var(--tombol);
+        cursor: pointer;
+    }
+
+    .hapus-kecil {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 15px;
+    }
+
+    .hapus-kecil:hover {
+        background: var(--merah-soft);
+        color: var(--merah);
     }
 
     .status-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
         padding: 5px 11px;
-        border-radius: 99px;
-        font-size: 11px;
-        font-weight: 600;
+        border-radius: 999px;
+        background: var(--netral-soft);
+        color: var(--netral);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
     }
 
     .status-pill.selesai {
-        background: #e8f6ed;
-        color: #25663e;
+        background: var(--hijau-soft);
+        color: var(--hijau);
     }
 
     .status-pill.berlangsung {
-        background: #eaf1fb;
-        color: #1e4278;
+        background: var(--blue-soft);
+        color: var(--navy-light);
     }
 
-    .status-pill.belum {
-        background: #f1f3f5;
-        color: #5c6776;
+    #formTambahPekerjaan {
+        margin-top: 18px;
+    }
+
+    #formTambahPekerjaan .form-label {
+        color: var(--navy);
+        font-size: 14px;
+    }
+
+    .sub-number {
+        min-width: 42px;
+        justify-content: center;
+        border-color: var(--kontrol);
+        background: var(--isian);
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .btn-remove-sub-row {
+        --bs-btn-color: var(--text-muted);
+        --bs-btn-border-color: var(--kontrol);
+        --bs-btn-border-radius: 14px;
+    }
+
+    @media (max-width: 991.98px) {
+        .ringkas-proyek {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 </style>
+@endpush
 
-{{-- NAVIGASI ATAS --}}
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-    <a href="{{ route('umkm.inovasi.index') }}" class="btn-dashboard btn-dashboard-outline">
-        <i class="bi bi-arrow-left"></i> Kembali ke Inovasi Saya
-    </a>
+@section('content')
 
-    <a href="{{ route('umkm.infografis.index') }}" class="btn-dashboard">
-        <i class="bi bi-bar-chart-line"></i> Lihat Infografis Proyek
-    </a>
+<div class="page-heading dengan-aksi">
+    <div>
+        <a href="{{ route('umkm.inovasi.index') }}#proyek" class="tautan-kembali"><i class="bi bi-arrow-left" aria-hidden="true"></i> Proyek yang didanai</a>
+        <h1>{{ $proposal->judul }}</h1>
+    </div>
+    @if ($proposal->umkm?->status_verifikasi === 'Terverifikasi')
+        <a href="{{ route('umkm.infografis.index') }}#proyek-{{ $proposal->id_proposal }}" class="btn-dashboard btn-dashboard-outline">Lihat infografis</a>
+    @endif
 </div>
 
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
-        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
+@foreach (['error' => 'danger', 'success' => 'success'] as $kunci => $warna)
+    @if (session($kunci))
+        <div class="alert alert-{{ $warna }} alert-dismissible fade show" role="alert">
+            {{ session($kunci) }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
+    @endif
+@endforeach
 
-@if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
-
-@if($errors->any())
-    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px;">
-        <strong class="d-block mb-1">Periksa kembali inputan checklist:</strong>
-        <ul class="mb-0 ps-3 small">
-            @foreach($errors->all() as $error)
+@if ($errors->any())
+    <div class="alert alert-danger" role="alert">
+        Pekerjaan belum tersimpan.
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
         </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 @endif
 
-{{-- IDENTITAS PROYEK & PROGRES OTOMATIS --}}
-<div class="checklist-hero">
-    <div class="row g-4 align-items-center">
-        <div class="col-lg-7">
-            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                <span class="badge" style="background: var(--blue-soft); color: var(--navy);">
-                    {{ $inovasi->kategori }}
-                </span>
-                <span class="badge {{ $inovasi->status === 'Selesai' ? 'bg-success' : 'bg-primary' }}" id="inovasiStatusBadge">
-                    Status Proyek: {{ $inovasi->status }}
-                </span>
-            </div>
+{{-- RINGKASAN PROYEK --}}
+<section class="kartu ringkas-proyek" aria-label="Ringkasan proyek">
+    <dl class="data-baris">
+        <div><dt>Status proyek</dt><dd><span class="status-badge {{ $inovasi->status === 'Selesai' ? '' : 'info' }}" id="inovasiStatusBadge">{{ $inovasi->status }}</span></dd></div>
+        <div><dt>Investor</dt><dd>{{ $proposal->penawaranDisetujui->investor->nama_investor ?? '-' }}</dd></div>
+        <div><dt>Dana disepakati</dt><dd>Rp{{ number_format($proposal->penawaranDisetujui->jumlah_dana ?? $proposal->dana_dibutuhkan, 0, ',', '.') }}</dd></div>
+    </dl>
 
-            <h1 class="h4 fw-bold mb-2" style="color: var(--navy);">{{ $proposal->judul }}</h1>
-            <p class="text-muted small mb-3">{{ $proposal->deskripsi_inovasi }}</p>
-
-            <div class="d-flex flex-wrap gap-4 small">
-                <div>
-                    <span class="text-muted d-block">Usaha Pelaksana</span>
-                    <strong class="text-dark">{{ $proposal->umkm->nama_usaha ?? '-' }}</strong>
-                </div>
-                <div>
-                    <span class="text-muted d-block">Investor Mitra</span>
-                    <strong class="text-dark">{{ $proposal->penawaranDisetujui->investor->nama_investor ?? '-' }}</strong>
-                </div>
-                <div>
-                    <span class="text-muted d-block">Pendanaan Disetujui</span>
-                    <strong class="text-success">
-                        Rp{{number_format($proposal->penawaranDisetujui->jumlah_dana ?? $proposal->dana_dibutuhkan, 0, ',', '.') }}
-                    </strong>
-                </div>
-            </div>
+    <div>
+        <div class="angka"><span>Progres proyek</span> <strong id="overallPercentText">{{ $ringkasan['persentase'] }}%</strong></div>
+        <div class="progress" style="height: 12px; border-radius: 99px; background: var(--jalur-bg);">
+            <div class="progress-bar {{ $ringkasan['persentase'] === 100 ? 'bg-success' : '' }}"
+                 id="overallProgressBar"
+                 role="progressbar"
+                 aria-label="Progres proyek"
+                 style="width: {{ $ringkasan['persentase'] }}%; {{ $ringkasan['persentase'] < 100 ? 'background: var(--aksen);' : '' }}"
+                 aria-valuenow="{{ $ringkasan['persentase'] }}"
+                 aria-valuemin="0"
+                 aria-valuemax="100"></div>
         </div>
-
-        <div class="col-lg-5">
-            <div class="p-3 rounded-3" style="background: #f7f9fc; border: 1px solid #e6edf6;">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fw-semibold small" style="color: var(--navy);">Progres Keseluruhan Proyek</span>
-                    <strong class="fs-5" style="color: var(--navy);" id="overallPercentText">{{ $ringkasan['persentase'] }}%</strong>
-                </div>
-
-                <div class="progress mb-3" style="height: 12px; border-radius: 99px; background: #e3eaf4;">
-                    <div class="progress-bar {{ $ringkasan['persentase'] === 100 ? 'bg-success' : '' }}"
-                         id="overallProgressBar"
-                         role="progressbar"
-                         style="width: {{ $ringkasan['persentase'] }}%; {{ $ringkasan['persentase'] < 100 ? 'background: var(--navy);' : '' }}"
-                         aria-valuenow="{{ $ringkasan['persentase'] }}"
-                         aria-valuemin="0"
-                         aria-valuemax="100"></div>
-                </div>
-
-                <div class="row g-2 text-center">
-                    <div class="col-4">
-                        <div class="bg-white rounded-2 p-2 border">
-                            <div class="fw-bold" style="color: var(--navy);" id="statTotalPekerjaan">{{ $ringkasan['total_pekerjaan'] }}</div>
-                            <small class="text-muted" style="font-size: 10.5px;">Pekerjaan</small>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="bg-white rounded-2 p-2 border">
-                            <div class="fw-bold text-success" id="statPekerjaanSelesai">{{ $ringkasan['pekerjaan_selesai'] }}</div>
-                            <small class="text-muted" style="font-size: 10.5px;">Pekerjaan Tuntas</small>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="bg-white rounded-2 p-2 border">
-                            <div class="fw-bold text-primary" id="statSubSelesai">
-                                {{ $ringkasan['unit_selesai'] }}/{{ $ringkasan['total_unit'] }}
-                            </div>
-                            <small class="text-muted" style="font-size: 10.5px;">Item Checklist</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <p class="bawah">
+            <span>Pekerjaan tuntas <strong id="statPekerjaanSelesai">{{ $ringkasan['pekerjaan_selesai'] }} dari {{ $ringkasan['total_pekerjaan'] }}</strong></span>
+            <span>Item selesai <strong id="statSubSelesai">{{ $ringkasan['unit_selesai'] }} dari {{ $ringkasan['total_unit'] }}</strong></span>
+        </p>
     </div>
-</div>
+</section>
 
-<div class="row g-4">
+<div class="dua-kolom">
 
-    {{-- KOLOM KIRI: FORM BUAT CHECKLIST PROGRAM --}}
-    <div class="col-lg-5">
-        <div class="checklist-card">
-            <h2 class="h6 fw-bold mb-1" style="color: var(--navy);">
-                <i class="bi bi-plus-square-dotted text-primary me-2"></i>Buat Program &amp; Checklist Pekerjaan
-            </h2>
-            <p class="text-muted small mb-3 pb-2 border-bottom">
-                Tambahkan pekerjaan, tentukan jumlah pekerjaan, dan daftarkan sub pekerjaan untuk langsung dijalankan.
-            </p>
-
-            <form action="{{ route('umkm.inovasi.checklist.pekerjaan.store', $inovasi->id_inovasi) }}" method="POST" id="formTambahPekerjaan">
-                @csrf
-
-                <div class="mb-3">
-                    <label for="nama_pekerjaan" class="form-label fw-semibold small">
-                        Nama Pekerjaan <span class="text-danger">*</span>
-                    </label>
-                    <input
-                        type="text"
-                        name="nama_pekerjaan"
-                        id="nama_pekerjaan"
-                        class="form-control"
-                        value="{{ old('nama_pekerjaan') }}"
-                        placeholder="Contoh: Pengadaan Bahan Baku &amp; Mesin"
-                        required>
-                </div>
-
-                <div class="mb-3">
-                    <label for="jumlah_pekerjaan" class="form-label fw-semibold small">
-                        Jumlah Pekerjaan (Sub Pekerjaan) <span class="text-danger">*</span>
-                    </label>
-                    <input
-                        type="number"
-                        name="jumlah_pekerjaan"
-                        id="jumlah_pekerjaan"
-                        class="form-control"
-                        value="{{ old('jumlah_pekerjaan', 2) }}"
-                        min="1"
-                        max="50"
-                        required>
-                    <div class="form-text small">
-                        Kolom sub pekerjaan di bawah otomatis menyesuaikan jumlah pekerjaan yang diisi.
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="form-label fw-semibold small mb-0">
-                            Daftar Sub Pekerjaan
-                        </label>
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddSubRow" style="font-size: 11px;">
-                            <i class="bi bi-plus-lg"></i> Tambah Baris
-                        </button>
-                    </div>
-
-                    <div id="subPekerjaanContainer" class="d-flex flex-column gap-2">
-                        @php
-                            $oldSubs = old('sub_pekerjaan', ['', '']);
-                            if (!is_array($oldSubs) || count($oldSubs) === 0) {
-                                $oldSubs = ['', ''];
-                            }
-                        @endphp
-                        @foreach($oldSubs as $idx => $val)
-                            <div class="input-group input-group-sm sub-input-group">
-                                <span class="input-group-text bg-light fw-semibold text-muted sub-number">{{ $idx + 1 }}</span>
-                                <input
-                                    type="text"
-                                    name="sub_pekerjaan[]"
-                                    class="form-control"
-                                    value="{{ $val }}"
-                                    placeholder="Nama sub pekerjaan #{{ $idx + 1 }}"
-                                    required>
-                                <button type="button" class="btn btn-outline-danger btn-remove-sub-row" title="Hapus baris">
-                                    <i class="bi bi-x-lg"></i>
-                                </button>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-dashboard w-100 mt-2">
-                    <i class="bi bi-check2-circle"></i> Simpan ke Checklist Program
-                </button>
-            </form>
-        </div>
-    </div>
-
-    {{-- KOLOM KANAN: DAFTAR CHECKLIST INTERAKTIF --}}
-    <div class="col-lg-7">
-        <div class="checklist-card">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
-                <div>
-                    <h2 class="h6 fw-bold mb-1" style="color: var(--navy);">
-                        <i class="bi bi-list-check text-success me-2"></i>Daftar Checklist Pelaksanaan Proyek
-                    </h2>
-                    <p class="text-muted small mb-0">
-                        Centang pekerjaan atau sub pekerjaan yang telah selesai. Infografis proyek otomatis tergenerate.
-                    </p>
-                </div>
-            </div>
-
+    {{-- DAFTAR PEKERJAAN --}}
+    <div class="tumpuk">
             @forelse ($pekerjaans as $pekerjaan)
                 @php
                     $prog = $pekerjaan->ringkasanProgres();
@@ -315,34 +242,27 @@
                         : ($pekerjaan->status === 'berlangsung' ? 'berlangsung' : 'belum');
                     $statusText = $pekerjaan->status === 'selesai'
                         ? 'Selesai'
-                        : ($pekerjaan->status === 'berlangsung' ? 'Sedang Berlangsung' : 'Belum Dikerjakan');
+                        : ($pekerjaan->status === 'berlangsung' ? 'Berlangsung' : 'Belum dimulai');
                 @endphp
 
-                <div class="border rounded-3 p-3 mb-3 pekerjaan-card"
-                     id="pekerjaan-card-{{ $pekerjaan->id_pekerjaan }}"
-                     style="border-color: #e4eaf2 !important;">
+                <div class="kartu pekerjaan-card"
+                     id="pekerjaan-card-{{ $pekerjaan->id_pekerjaan }}">
                     {{-- Header Pekerjaan --}}
                     <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2">
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-start gap-3 pekerjaan-judul">
                             <input
                                 type="checkbox"
                                 class="check-box-lg master-pekerjaan-checkbox"
                                 data-url="{{ route('umkm.inovasi.checklist.pekerjaan.toggle', [$inovasi->id_inovasi, $pekerjaan->id_pekerjaan]) }}"
                                 data-pekerjaan-id="{{ $pekerjaan->id_pekerjaan }}"
                                 {{ $pekerjaan->status === 'selesai' ? 'checked' : '' }}
-                                title="Tandai seluruh pekerjaan selesai">
+                                aria-label="Tandai {{ $pekerjaan->nama_pekerjaan }} selesai" title="Tandai semua selesai">
 
                             <div>
-                                <h3 class="h6 fw-bold mb-0" style="color: var(--navy);">
+                                <h3>
                                     {{ $pekerjaan->nama_pekerjaan }}
                                 </h3>
-                                <small class="text-muted">
-                                    Jumlah Pekerjaan: <strong>{{ $pekerjaan->jumlah_pekerjaan ?? $prog['target'] }}</strong>
-                                    &bull;
-                                    <span class="pekerjaan-counter" data-pekerjaan-id="{{ $pekerjaan->id_pekerjaan }}">
-                                        {{ $prog['selesai'] }}/{{ $prog['target'] }} selesai ({{ $prog['persentase'] }}%)
-                                    </span>
-                                </small>
+                                <span class="pekerjaan-counter" data-pekerjaan-id="{{ $pekerjaan->id_pekerjaan }}">{{ $prog['selesai'] }} dari {{ $prog['target'] }} selesai ({{ $prog['persentase'] }}%)</span>
                             </div>
                         </div>
 
@@ -357,7 +277,7 @@
                                   onsubmit="return confirm('Hapus pekerjaan ini beserta seluruh sub pekerjaannya?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Hapus pekerjaan">
+                                <button type="submit" class="hapus-kecil" aria-label="Hapus pekerjaan {{ $pekerjaan->nama_pekerjaan }}" title="Hapus pekerjaan">
                                     <i class="bi bi-trash3"></i>
                                 </button>
                             </form>
@@ -365,14 +285,14 @@
                     </div>
 
                     {{-- Progress Bar Per Pekerjaan --}}
-                    <div class="progress mb-3" style="height: 6px; border-radius: 99px; background: #edf2f7;">
+                    <div class="progress mb-3" aria-hidden="true" style="height: 8px; border-radius: 99px; background: var(--jalur-bg);">
                         <div class="progress-bar pekerjaan-progress-bar {{ $prog['persentase'] === 100 ? 'bg-success' : 'bg-primary' }}"
                              data-pekerjaan-id="{{ $pekerjaan->id_pekerjaan }}"
                              style="width: {{ $prog['persentase'] }}%;"></div>
                     </div>
 
                     {{-- Daftar Sub Pekerjaan --}}
-                    <div class="d-flex flex-column gap-2 mb-3">
+                    <div class="sub-daftar">
                         @forelse ($pekerjaan->subPekerjaan as $sub)
                             <div class="sub-item-row {{ $sub->is_selesai ? 'done' : '' }}"
                                  id="sub-row-{{ $sub->id_sub_pekerjaan }}">
@@ -391,14 +311,14 @@
                                       method="POST">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm text-danger p-0 border-0" title="Hapus sub pekerjaan">
-                                        <i class="bi bi-x-circle"></i>
+                                    <button type="submit" class="hapus-kecil" aria-label="Hapus {{ $sub->nama_sub_pekerjaan }}" title="Hapus sub pekerjaan">
+                                        <i class="bi bi-x-lg"></i>
                                     </button>
                                 </form>
                             </div>
                         @empty
-                            <div class="text-muted small fst-italic px-2">
-                                Tidak ada sub pekerjaan rinci. Centang kotak pekerjaan utama di atas saat pekerjaan selesai.
+                            <div class="bantuan mt-0">
+                                Belum ada sub pekerjaan. Centang kotak di atas kalau pekerjaan ini selesai.
                             </div>
                         @endforelse
                     </div>
@@ -411,25 +331,102 @@
                         <input
                             type="text"
                             name="nama_sub_pekerjaan"
-                            class="form-control form-control-sm"
-                            placeholder="+ Tambah sub pekerjaan baru..."
+                            class="form-control"
+                            placeholder="Tambah sub pekerjaan"
+                            aria-label="Tambah sub pekerjaan untuk {{ $pekerjaan->nama_pekerjaan }}"
                             required>
-                        <button type="submit" class="btn btn-sm btn-outline-primary flex-shrink-0">
+                        <button type="submit" class="btn-dashboard btn-dashboard-outline">
                             Tambah
                         </button>
                     </form>
                 </div>
             @empty
-                <div class="text-center py-5">
-                    <i class="bi bi-clipboard2-check text-secondary" style="font-size: 42px;"></i>
-                    <h6 class="mt-3 fw-semibold" style="color: var(--navy);">Belum Ada Checklist Program</h6>
-                    <p class="text-muted small mb-0">
-                        Mulai buat nama pekerjaan, jumlah pekerjaan, dan sub pekerjaan di formulir sebelah kiri untuk menggerakkan proyekmu.
-                    </p>
+                <div class="kartu kosong">
+                    <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+                    <h2>Belum ada pekerjaan</h2>
+                    <p>Tulis pekerjaan pertamamu di formulir. Setelah itu tinggal dicentang satu per satu.</p>
                 </div>
             @endforelse
-        </div>
     </div>
+
+    {{-- TAMBAH PEKERJAAN --}}
+    <section class="kartu">
+        <h2>Buat Program Pekerjaan</h2>
+        <p>Pecah jadi sub pekerjaan supaya gampang dicentang.</p>
+            <form action="{{ route('umkm.inovasi.checklist.pekerjaan.store', $inovasi->id_inovasi) }}" method="POST" id="formTambahPekerjaan">
+                @csrf
+
+                <div class="mb-3">
+                    <label for="nama_pekerjaan" class="form-label">
+                        Nama pekerjaan
+                    </label>
+                    <input
+                        type="text"
+                        name="nama_pekerjaan"
+                        id="nama_pekerjaan"
+                        class="form-control"
+                        value="{{ old('nama_pekerjaan') }}"
+                        placeholder="Contoh: Beli mesin dan bahan baku"
+                        required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="jumlah_pekerjaan" class="form-label">
+                        Jumlah sub pekerjaan
+                    </label>
+                    <input
+                        type="number"
+                        name="jumlah_pekerjaan"
+                        id="jumlah_pekerjaan"
+                        class="form-control"
+                        value="{{ old('jumlah_pekerjaan', 2) }}"
+                        min="1"
+                        max="50"
+                        required>
+                    <div class="bantuan">
+                        Kolom di bawah mengikuti angka ini.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="form-label mb-0">Daftar sub pekerjaan</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddSubRow">
+                            <i class="bi bi-plus-lg"></i> Tambah baris
+                        </button>
+                    </div>
+
+                    <div id="subPekerjaanContainer" class="d-flex flex-column gap-2">
+                        @php
+                            $oldSubs = old('sub_pekerjaan', ['', '']);
+                            if (!is_array($oldSubs) || count($oldSubs) === 0) {
+                                $oldSubs = ['', ''];
+                            }
+                        @endphp
+                        @foreach($oldSubs as $idx => $val)
+                            <div class="input-group sub-input-group">
+                                <span class="input-group-text bg-light fw-semibold text-muted sub-number">{{ $idx + 1 }}</span>
+                                <input
+                                    type="text"
+                                    name="sub_pekerjaan[]"
+                                    class="form-control"
+                                    value="{{ $val }}"
+                                    placeholder="Nama sub pekerjaan"
+                                    aria-label="Sub pekerjaan {{ $idx + 1 }}"
+                                    required>
+                                <button type="button" class="btn btn-outline-danger btn-remove-sub-row" aria-label="Hapus baris" title="Hapus baris">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-dashboard w-100 mt-2">
+                    Simpan pekerjaan
+                </button>
+            </form>
+    </section>
 
 </div>
 
@@ -445,17 +442,18 @@ document.addEventListener('DOMContentLoaded', function () {
         rows.forEach((row, idx) => {
             row.querySelector('.sub-number').textContent = idx + 1;
             const input = row.querySelector('input');
-            input.placeholder = `Nama sub pekerjaan #${idx + 1}`;
+            input.placeholder = 'Nama sub pekerjaan';
+            input.setAttribute('aria-label', `Sub pekerjaan ${idx + 1}`);
         });
     }
 
     function createSubRow(value = '') {
         const div = document.createElement('div');
-        div.className = 'input-group input-group-sm sub-input-group';
+        div.className = 'input-group sub-input-group';
         div.innerHTML = `
             <span class="input-group-text bg-light fw-semibold text-muted sub-number"></span>
             <input type="text" name="sub_pekerjaan[]" class="form-control" required>
-            <button type="button" class="btn btn-outline-danger btn-remove-sub-row" title="Hapus baris">
+            <button type="button" class="btn btn-outline-danger btn-remove-sub-row" aria-label="Hapus baris" title="Hapus baris">
                 <i class="bi bi-x-lg"></i>
             </button>
         `;
@@ -532,18 +530,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 bar.style.background = '';
             } else {
                 bar.classList.remove('bg-success');
-                bar.style.background = 'var(--navy)';
+                bar.style.background = 'var(--aksen)';
             }
-            document.getElementById('statTotalPekerjaan').textContent = r.total_pekerjaan;
-            document.getElementById('statPekerjaanSelesai').textContent = r.pekerjaan_selesai;
-            document.getElementById('statSubSelesai').textContent = `${r.unit_selesai}/${r.total_unit}`;
+            document.getElementById('statPekerjaanSelesai').textContent = `${r.pekerjaan_selesai} dari ${r.total_pekerjaan}`;
+            document.getElementById('statSubSelesai').textContent = `${r.unit_selesai} dari ${r.total_unit}`;
         }
 
         // 2. Inovasi badge
         const invBadge = document.getElementById('inovasiStatusBadge');
         if (invBadge && data.inovasi_status) {
-            invBadge.textContent = `Status Proyek: ${data.inovasi_status}`;
-            invBadge.className = `badge ${data.inovasi_status === 'Selesai' ? 'bg-success' : 'bg-primary'}`;
+            invBadge.textContent = data.inovasi_status;
+            invBadge.className = `status-badge ${data.inovasi_status === 'Selesai' ? '' : 'info'}`;
         }
 
         // 3. Pekerjaan card progress & status
@@ -551,7 +548,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const prog = data.pekerjaan_prog;
         const counter = document.querySelector(`.pekerjaan-counter[data-pekerjaan-id="${pid}"]`);
         if (counter && prog) {
-            counter.textContent = `${prog.selesai}/${prog.target} selesai (${prog.persentase}%)`;
+            counter.textContent = `${prog.selesai} dari ${prog.target} selesai (${prog.persentase}%)`;
         }
 
         const pBar = document.querySelector(`.pekerjaan-progress-bar[data-pekerjaan-id="${pid}"]`);
@@ -567,10 +564,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 pill.textContent = 'Selesai';
             } else if (data.pekerjaan_status === 'berlangsung') {
                 pill.className = 'status-pill berlangsung pekerjaan-status-pill';
-                pill.textContent = 'Sedang Berlangsung';
+                pill.textContent = 'Berlangsung';
             } else {
                 pill.className = 'status-pill belum pekerjaan-status-pill';
-                pill.textContent = 'Belum Dikerjakan';
+                pill.textContent = 'Belum dimulai';
             }
         }
 
@@ -646,4 +643,5 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+
 @endsection
