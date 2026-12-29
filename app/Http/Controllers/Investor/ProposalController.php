@@ -12,6 +12,10 @@ class ProposalController extends Controller
 {
     public function index(Request $request)
     {
+        if (session('auth_role') !== 'investor') {
+            return redirect()->route('login.pilih');
+        }
+
         $danaInvestor = DB::table('investors')
         ->where('id_investor', session('auth_id'))
         ->value('dana_tersedia');
@@ -57,6 +61,10 @@ class ProposalController extends Controller
 
     public function show($id)
     {
+        if (session('auth_role') !== 'investor') {
+            return redirect()->route('login.pilih');
+        }
+
         $danaInvestor = DB::table('investors')
         ->where('id_investor', session('auth_id'))
         ->value('dana_tersedia');
