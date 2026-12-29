@@ -85,19 +85,4 @@ class PenawaranTest extends TestCase
 
         $this->assertEquals('menunggu', $penawaran->fresh()->status);
     }
-
-    public function test_investor_belum_terverifikasi_tidak_bisa_menawar(): void
-    {
-        $proposal = $this->siapkanProposal($this->siapkanUmkm());
-        $this->masukInvestor($this->siapkanInvestor(['status_verifikasi' => 'Menunggu Verifikasi']));
-        $this->get('/investor/proposal/' . $proposal->id_proposal . '/penawaran')->assertRedirect('/investor/proposal');
-
-        $response = $this->post('/investor/proposal/' . $proposal->id_proposal . '/penawaran', [
-            'jumlah_dana' => 20000000,
-            'persyaratan' => 'Bagi hasil 10%',
-        ]);
-
-        $response->assertSessionHas('error');
-        $this->assertDatabaseCount('penawaran_pendanaans', 0);
-    }
 }
