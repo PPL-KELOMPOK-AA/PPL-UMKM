@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Umkm;
 use App\Http\Controllers\Controller;
 use App\Models\DetailPekerjaanProyek;
 use App\Models\Inovasi;
-use App\Models\RiwayatKolaborasi;
 use App\Models\SubPekerjaanProyek;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +36,15 @@ class ChecklistProyekController extends Controller
             ->where('id_inovasi', $idInovasi)
             ->where('id_UMKM', $idUmkm)
             ->first();
+    }
+
+    /** Ambil sub-pekerjaan, dan tolak kalau bukan bagian dari proyek inovasi ini. */
+    private function ambilSubPekerjaan(Inovasi $inovasi, $idSubPekerjaan): SubPekerjaanProyek
+    {
+        $sub = SubPekerjaanProyek::with('pekerjaan')->findOrFail($idSubPekerjaan);
+        abort_unless((int) $sub->pekerjaan->id_proposal === (int) $inovasi->id_proposal, 403);
+
+        return $sub;
     }
 
     /** Jawaban tombol centang kalau pengguna belum login: JSON untuk AJAX, selain itu ke halaman login. */
@@ -126,16 +134,14 @@ class ChecklistProyekController extends Controller
             : (int) $validated['jumlah_pekerjaan'];
 
         DB::transaction(function () use ($inovasi, $validated, $jumlahPekerjaan, $subItems) {
-            $pekerjaan = DetailPekerjaanProyek::create([
-                'id_proposal'      => $inovasi->id_proposal,
+            $pekerjaan = $inovasi->detailPekerjaan()->create([
                 'nama_pekerjaan'   => trim($validated['nama_pekerjaan']),
                 'jumlah_pekerjaan' => $jumlahPekerjaan,
                 'status'           => 'belum_dikerjakan',
             ]);
 
             foreach ($subItems as $namaSub) {
-                SubPekerjaanProyek::create([
-                    'id_pekerjaan'       => $pekerjaan->id_pekerjaan,
+                $pekerjaan->subPekerjaan()->create([
                     'nama_sub_pekerjaan' => $namaSub,
                     'is_selesai'         => false,
                 ]);
@@ -174,15 +180,7 @@ class ChecklistProyekController extends Controller
         ]);
 
         DB::transaction(function () use ($pekerjaan, $inovasi, $validated) {
-            SubPekerjaanProyek::create([
-                'id_pekerjaan'       => $pekerjaan->id_pekerjaan,
-                'nama_sub_pekerjaan' => trim($validated['nama_sub_pekerjaan']),
-                'is_selesai'         => false,
-            ]);
-
-            $pekerjaan->jumlah_pekerjaan = $pekerjaan->subPekerjaan()->count();
-            $pekerjaan->save();
-            $pekerjaan->sinkronkanStatusDariSubPekerjaan();
+            $pekerjaan->tambahSubPekerjaan(trim($validated['nama_sub_pekerjaan']));
             $inovasi->sinkronkanStatusDariPekerjaan();
         });
 
@@ -204,43 +202,20 @@ class ChecklistProyekController extends Controller
             return $this->tolakProyekTidakAda($request);
         }
 
-        $sub = SubPekerjaanProyek::with('pekerjaan')->findOrFail($idSubPekerjaan);
-
-        if ((int) $sub->pekerjaan->id_proposal !== (int) $inovasi->id_proposal) {
-            abort(403);
-        }
+        $sub = $this->ambilSubPekerjaan($inovasi, $idSubPekerjaan);
 
         DB::transaction(function () use ($request, $sub, $inovasi) {
-            $sub->is_selesai = $request->has('is_selesai')
-                ? $request->boolean('is_selesai')
-                : ! $sub->is_selesai;
-            $sub->save();
-
-            $sub->pekerjaan->sinkronkanStatusDariSubPekerjaan();
+            $sub->tandaiSelesai($request->has('is_selesai') ? $request->boolean('is_selesai') : null);
             $inovasi->sinkronkanStatusDariPekerjaan();
         });
 
         // SCRUM-19: catat progres ke riwayat aktivitas kolaborasi
-        RiwayatKolaborasi::catatProgres(
-            (int) $inovasi->id_proposal,
-            ($sub->is_selesai ? 'Menyelesaikan' : 'Membuka kembali') . ' sub pekerjaan "' . $sub->nama_sub_pekerjaan
-                . '" pada pekerjaan "' . $sub->pekerjaan->nama_pekerjaan . '".',
-            $inovasi->umkm->nama_usaha ?? null
-        );
+        $inovasi->catatProgres($sub->keteranganProgres());
 
         if ($request->expectsJson()) {
-            $proposal = $inovasi->proposal->fresh(['detailPekerjaan.subPekerjaan']);
-            $pekerjaan = $sub->pekerjaan->fresh(['subPekerjaan']);
-
-            return response()->json([
-                'ok'               => true,
-                'is_selesai'       => $sub->is_selesai,
-                'pekerjaan_id'     => $pekerjaan->id_pekerjaan,
-                'pekerjaan_status' => $pekerjaan->status,
-                'pekerjaan_prog'   => $pekerjaan->ringkasanProgres(),
-                'inovasi_status'   => $inovasi->fresh()->status,
-                'ringkasan'        => $proposal->ringkasanProgresChecklist(),
-            ]);
+            return response()->json(
+                ['ok' => true, 'is_selesai' => $sub->is_selesai] + $inovasi->progresTerbaru($sub->pekerjaan)
+            );
         }
 
         return redirect()->route('umkm.inovasi.checklist', $inovasi->id_inovasi)
@@ -268,7 +243,7 @@ class ChecklistProyekController extends Controller
 
         $targetSelesai = $request->has('selesai')
             ? $request->boolean('selesai')
-            : ($pekerjaan->status !== 'selesai');
+            : ! $pekerjaan->sudahSelesai();
 
         DB::transaction(function () use ($pekerjaan, $targetSelesai, $inovasi) {
             $pekerjaan->tandaiSelesai($targetSelesai);
@@ -276,24 +251,12 @@ class ChecklistProyekController extends Controller
         });
 
         // SCRUM-19: catat progres ke riwayat aktivitas kolaborasi
-        RiwayatKolaborasi::catatProgres(
-            (int) $inovasi->id_proposal,
-            ($targetSelesai ? 'Menyelesaikan' : 'Membuka kembali') . ' pekerjaan "' . $pekerjaan->nama_pekerjaan . '".',
-            $inovasi->umkm->nama_usaha ?? null
+        $inovasi->catatProgres(
+            ($targetSelesai ? 'Menyelesaikan' : 'Membuka kembali') . ' pekerjaan "' . $pekerjaan->nama_pekerjaan . '".'
         );
 
         if ($request->expectsJson()) {
-            $proposal = $inovasi->proposal->fresh(['detailPekerjaan.subPekerjaan']);
-            $pekerjaanFresh = $pekerjaan->fresh(['subPekerjaan']);
-
-            return response()->json([
-                'ok'               => true,
-                'pekerjaan_id'     => $pekerjaanFresh->id_pekerjaan,
-                'pekerjaan_status' => $pekerjaanFresh->status,
-                'pekerjaan_prog'   => $pekerjaanFresh->ringkasanProgres(),
-                'inovasi_status'   => $inovasi->fresh()->status,
-                'ringkasan'        => $proposal->ringkasanProgresChecklist(),
-            ]);
+            return response()->json(['ok' => true] + $inovasi->progresTerbaru($pekerjaan));
         }
 
         return redirect()->route('umkm.inovasi.checklist', $inovasi->id_inovasi)
@@ -343,25 +306,10 @@ class ChecklistProyekController extends Controller
                 ->with('error', self::PESAN_PROYEK_TIDAK_DITEMUKAN);
         }
 
-        $sub = SubPekerjaanProyek::with('pekerjaan')->findOrFail($idSubPekerjaan);
-        if ((int) $sub->pekerjaan->id_proposal !== (int) $inovasi->id_proposal) {
-            abort(403);
-        }
+        $sub = $this->ambilSubPekerjaan($inovasi, $idSubPekerjaan);
 
         DB::transaction(function () use ($sub, $inovasi) {
-            $pekerjaan = $sub->pekerjaan;
-            $sub->delete();
-
-            $sisa = $pekerjaan->subPekerjaan()->count();
-            if ($sisa > 0) {
-                $pekerjaan->jumlah_pekerjaan = $sisa;
-                $pekerjaan->save();
-                $pekerjaan->sinkronkanStatusDariSubPekerjaan();
-            } else {
-                $pekerjaan->status = 'belum_dikerjakan';
-                $pekerjaan->save();
-            }
-
+            $sub->pekerjaan->hapusSubPekerjaan($sub);
             $inovasi->sinkronkanStatusDariPekerjaan();
         });
 
