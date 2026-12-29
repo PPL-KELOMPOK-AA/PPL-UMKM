@@ -7,6 +7,8 @@ use App\Models\DetailPekerjaanProyek;
 use App\Models\Inovasi;
 use App\Models\RiwayatKolaborasi;
 use App\Models\SubPekerjaanProyek;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -35,6 +37,22 @@ class ChecklistProyekController extends Controller
             ->where('id_inovasi', $idInovasi)
             ->where('id_UMKM', $idUmkm)
             ->first();
+    }
+
+    /** Jawaban tombol centang kalau pengguna belum login: JSON untuk AJAX, selain itu ke halaman login. */
+    private function tolakBelumLogin(Request $request): JsonResponse|RedirectResponse
+    {
+        return $request->expectsJson()
+            ? response()->json(['message' => 'Unauthorized'], 401)
+            : redirect()->route('login.pilih');
+    }
+
+    /** Jawaban tombol centang kalau proyeknya tidak ada atau milik UMKM lain. */
+    private function tolakProyekTidakAda(Request $request): JsonResponse|RedirectResponse
+    {
+        return $request->expectsJson()
+            ? response()->json(['message' => 'Not found'], 404)
+            : redirect()->route('umkm.inovasi.index')->with('error', 'Proyek tidak ditemukan.');
     }
 
     /**
@@ -178,16 +196,12 @@ class ChecklistProyekController extends Controller
     public function toggleSubPekerjaan(Request $request, $id, $idSubPekerjaan)
     {
         if (session('auth_role') !== 'umkm') {
-            return $request->expectsJson()
-                ? response()->json(['message' => 'Unauthorized'], 401)
-                : redirect()->route('login.pilih');
+            return $this->tolakBelumLogin($request);
         }
 
         $inovasi = $this->ambilInovasiMilikUmkm((int) $id);
         if (! $inovasi || ! $inovasi->id_proposal) {
-            return $request->expectsJson()
-                ? response()->json(['message' => 'Not found'], 404)
-                : redirect()->route('umkm.inovasi.index')->with('error', 'Proyek tidak ditemukan.');
+            return $this->tolakProyekTidakAda($request);
         }
 
         $sub = SubPekerjaanProyek::with('pekerjaan')->findOrFail($idSubPekerjaan);
@@ -239,16 +253,12 @@ class ChecklistProyekController extends Controller
     public function togglePekerjaan(Request $request, $id, $idPekerjaan)
     {
         if (session('auth_role') !== 'umkm') {
-            return $request->expectsJson()
-                ? response()->json(['message' => 'Unauthorized'], 401)
-                : redirect()->route('login.pilih');
+            return $this->tolakBelumLogin($request);
         }
 
         $inovasi = $this->ambilInovasiMilikUmkm((int) $id);
         if (! $inovasi || ! $inovasi->id_proposal) {
-            return $request->expectsJson()
-                ? response()->json(['message' => 'Not found'], 404)
-                : redirect()->route('umkm.inovasi.index')->with('error', 'Proyek tidak ditemukan.');
+            return $this->tolakProyekTidakAda($request);
         }
 
         $pekerjaan = DetailPekerjaanProyek::with('subPekerjaan')
@@ -261,15 +271,7 @@ class ChecklistProyekController extends Controller
             : ($pekerjaan->status !== 'selesai');
 
         DB::transaction(function () use ($pekerjaan, $targetSelesai, $inovasi) {
-            if ($pekerjaan->subPekerjaan->isNotEmpty()) {
-                SubPekerjaanProyek::where('id_pekerjaan', $pekerjaan->id_pekerjaan)
-                    ->update(['is_selesai' => $targetSelesai]);
-                $pekerjaan->sinkronkanStatusDariSubPekerjaan();
-            } else {
-                $pekerjaan->status = $targetSelesai ? 'selesai' : 'belum_dikerjakan';
-                $pekerjaan->save();
-            }
-
+            $pekerjaan->tandaiSelesai($targetSelesai);
             $inovasi->sinkronkanStatusDariPekerjaan();
         });
 

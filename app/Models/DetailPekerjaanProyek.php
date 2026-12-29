@@ -66,6 +66,22 @@ class DetailPekerjaanProyek extends Model
     }
 
     /**
+     * Centang atau buka lagi pekerjaan ini beserta semua sub-pekerjaannya.
+     */
+    public function tandaiSelesai(bool $selesai): void
+    {
+        if ($this->subPekerjaan->isNotEmpty()) {
+            $this->subPekerjaan()->update(['is_selesai' => $selesai]);
+            $this->sinkronkanStatusDariSubPekerjaan();
+
+            return;
+        }
+
+        $this->status = $selesai ? 'selesai' : 'belum_dikerjakan';
+        $this->save();
+    }
+
+    /**
      * Hitung ringkasan target, pencapaian, dan persentase untuk pekerjaan ini.
      */
     public function ringkasanProgres(): array
