@@ -17,33 +17,8 @@ class InvestorAuthController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
-        ]);
-
-        $investor = DB::table('investors')
-            ->where('username', $request->username)
-            ->first();
-
-        if (
-            !$investor ||
-            !Hash::check($request->password, $investor->password)
-        ) {
-            return back()
-                ->withErrors([
-                    'username' => 'Username atau password salah.',
-                ])
-                ->onlyInput('username');
-        }
-
-        $request->session()->regenerate();
-
-        $request->session()->put([
-            'auth_role' => 'investor',
-            'auth_id' => $investor->id_investor,
-            'auth_username' => $investor->username,
-        ]);
+        $investor = $this->masukSebagai($request, 'investor', 'investors');
+        $request->session()->put('auth_id', $investor->id_investor);
 
         return redirect()->route('investor.dashboard');
     }
