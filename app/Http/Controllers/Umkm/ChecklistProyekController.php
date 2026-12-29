@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 
 class ChecklistProyekController extends Controller
 {
+    private const PESAN_PROYEK_TIDAK_DITEMUKAN = 'Proyek inovasi tidak ditemukan.';
+
     /**
      * Ambil inovasi milik UMKM yang terhubung ke proposal proyek.
      */
@@ -81,7 +83,7 @@ class ChecklistProyekController extends Controller
 
         if (! $inovasi || ! $inovasi->id_proposal) {
             return redirect()->route('umkm.inovasi.index')
-                ->with('error', 'Proyek inovasi tidak ditemukan.');
+                ->with('error', self::PESAN_PROYEK_TIDAK_DITEMUKAN);
         }
 
         $validated = $request->validate([
@@ -140,7 +142,7 @@ class ChecklistProyekController extends Controller
         $inovasi = $this->ambilInovasiMilikUmkm((int) $id);
         if (! $inovasi || ! $inovasi->id_proposal) {
             return redirect()->route('umkm.inovasi.index')
-                ->with('error', 'Proyek inovasi tidak ditemukan.');
+                ->with('error', self::PESAN_PROYEK_TIDAK_DITEMUKAN);
         }
 
         $pekerjaan = DetailPekerjaanProyek::where('id_pekerjaan', $idPekerjaan)
@@ -308,7 +310,7 @@ class ChecklistProyekController extends Controller
         $inovasi = $this->ambilInovasiMilikUmkm((int) $id);
         if (! $inovasi || ! $inovasi->id_proposal) {
             return redirect()->route('umkm.inovasi.index')
-                ->with('error', 'Proyek inovasi tidak ditemukan.');
+                ->with('error', self::PESAN_PROYEK_TIDAK_DITEMUKAN);
         }
 
         $pekerjaan = DetailPekerjaanProyek::where('id_pekerjaan', $idPekerjaan)
@@ -336,7 +338,7 @@ class ChecklistProyekController extends Controller
         $inovasi = $this->ambilInovasiMilikUmkm((int) $id);
         if (! $inovasi || ! $inovasi->id_proposal) {
             return redirect()->route('umkm.inovasi.index')
-                ->with('error', 'Proyek inovasi tidak ditemukan.');
+                ->with('error', self::PESAN_PROYEK_TIDAK_DITEMUKAN);
         }
 
         $sub = SubPekerjaanProyek::with('pekerjaan')->findOrFail($idSubPekerjaan);
