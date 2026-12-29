@@ -87,6 +87,12 @@ class VerifikasiUmkmController extends Controller
         $umkm = Umkm::findOrFail($id);
         $status = $request->status_verifikasi;
 
+        if ($status === Umkm::STATUS_TERVERIFIKASI && $this->nibBermasalah($umkm)) {
+            return back()
+                ->withInput()
+                ->withErrors(['status_verifikasi' => 'Belum bisa disetujui. NIB harus 13 digit angka dan tidak dipakai UMKM lain.']);
+        }
+
         $umkm->status_verifikasi = $status;
         $umkm->catatan_verifikasi = $status === Umkm::STATUS_DITOLAK ? $request->catatan_verifikasi : null;
         // Jejak audit hanya relevan bila ada keputusan final
@@ -102,5 +108,10 @@ class VerifikasiUmkmController extends Controller
 
         return redirect()->route('pemerintah.umkm.index')
             ->with('success', $pesan);
+    }
+
+    private function nibBermasalah(Umkm $umkm): bool
+    {
+        return ! $umkm->nibFormatValid() || $umkm->jumlahNibKembar() > 0;
     }
 }
