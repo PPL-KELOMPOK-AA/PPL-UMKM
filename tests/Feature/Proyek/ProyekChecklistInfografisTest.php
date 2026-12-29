@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Proyek;
 
 use App\Models\DetailPekerjaanProyek;
 use App\Models\Inovasi;
