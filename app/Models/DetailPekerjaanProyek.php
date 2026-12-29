@@ -65,6 +65,46 @@ class DetailPekerjaanProyek extends Model
         $this->save();
     }
 
+    public function sudahSelesai(): bool
+    {
+        return $this->status === 'selesai';
+    }
+
+    /**
+     * Tambah satu sub-pekerjaan, lalu sesuaikan jumlah dan status pekerjaan ini.
+     */
+    public function tambahSubPekerjaan(string $nama): void
+    {
+        $this->subPekerjaan()->create([
+            'nama_sub_pekerjaan' => $nama,
+            'is_selesai'         => false,
+        ]);
+
+        $this->jumlah_pekerjaan = $this->subPekerjaan()->count();
+        $this->save();
+        $this->sinkronkanStatusDariSubPekerjaan();
+    }
+
+    /**
+     * Hapus satu sub-pekerjaan. Kalau tidak ada yang tersisa, pekerjaan kembali belum dikerjakan.
+     */
+    public function hapusSubPekerjaan(SubPekerjaanProyek $sub): void
+    {
+        $sub->delete();
+        $sisa = $this->subPekerjaan()->count();
+
+        if ($sisa === 0) {
+            $this->status = 'belum_dikerjakan';
+            $this->save();
+
+            return;
+        }
+
+        $this->jumlah_pekerjaan = $sisa;
+        $this->save();
+        $this->sinkronkanStatusDariSubPekerjaan();
+    }
+
     /**
      * Centang atau buka lagi pekerjaan ini beserta semua sub-pekerjaannya.
      */

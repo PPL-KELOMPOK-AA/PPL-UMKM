@@ -29,4 +29,23 @@ class SubPekerjaanProyek extends Model
             'id_pekerjaan'
         );
     }
+
+    /**
+     * Centang atau batal centang, lalu sesuaikan status pekerjaan induknya.
+     * Tanpa nilai, tandanya dibalik dari keadaan sekarang.
+     */
+    public function tandaiSelesai(?bool $selesai = null): void
+    {
+        $this->is_selesai = $selesai ?? ! $this->is_selesai;
+        $this->save();
+
+        $this->pekerjaan->sinkronkanStatusDariSubPekerjaan();
+    }
+
+    /** Kalimat untuk riwayat kolaborasi setelah sub-pekerjaan ini dicentang atau dibuka lagi. */
+    public function keteranganProgres(): string
+    {
+        return ($this->is_selesai ? 'Menyelesaikan' : 'Membuka kembali') . ' sub pekerjaan "' . $this->nama_sub_pekerjaan
+            . '" pada pekerjaan "' . $this->pekerjaan->nama_pekerjaan . '".';
+    }
 }

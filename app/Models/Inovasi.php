@@ -103,4 +103,33 @@ class Inovasi extends Model
             $this->save();
         }
     }
+
+    /**
+     * Mencatat kemajuan checklist proyek ini ke riwayat kolaborasi.
+     */
+    public function catatProgres(string $keterangan): void
+    {
+        RiwayatKolaborasi::catatProgres(
+            (int) $this->id_proposal,
+            $keterangan,
+            $this->umkm->nama_usaha ?? null
+        );
+    }
+
+    /**
+     * Status dan angka progres terbaru dari database, untuk memperbarui halaman checklist tanpa muat ulang.
+     */
+    public function progresTerbaru(DetailPekerjaanProyek $pekerjaan): array
+    {
+        $proposal = $this->proposal->fresh(['detailPekerjaan.subPekerjaan']);
+        $pekerjaanTerbaru = $pekerjaan->fresh(['subPekerjaan']);
+
+        return [
+            'pekerjaan_id'     => $pekerjaanTerbaru->id_pekerjaan,
+            'pekerjaan_status' => $pekerjaanTerbaru->status,
+            'pekerjaan_prog'   => $pekerjaanTerbaru->ringkasanProgres(),
+            'inovasi_status'   => $this->fresh()->status,
+            'ringkasan'        => $proposal->ringkasanProgresChecklist(),
+        ];
+    }
 }
