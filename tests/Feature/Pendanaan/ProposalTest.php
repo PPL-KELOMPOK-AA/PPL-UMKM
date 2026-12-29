@@ -80,4 +80,12 @@ class ProposalTest extends TestCase
         $this->get('/umkm/riwayat')->assertSee('Mesin Kopi');
         $this->get('/umkm/riwayat/' . $proposal->id_proposal)->assertSee('Mesin Kopi');
     }
+
+    public function test_proposal_tidak_bisa_dibuka_sebelum_login(): void
+    {
+        $proposal = $this->siapkanProposal($this->siapkanUmkm());
+
+        $this->get('/investor/proposal')->assertRedirect('/');
+        $this->get('/investor/proposal/' . $proposal->id_proposal)->assertRedirect('/');
+    }
 }
