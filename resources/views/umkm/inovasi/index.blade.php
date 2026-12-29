@@ -361,6 +361,8 @@
                             </div>
                             @if ($item->urutan === 1 && $terverifikasi)
                                 <a href="{{ route('umkm.penawaran.pilih', $item->proposal->id_proposal) }}" class="btn-dashboard" aria-label="Pilih penawaran untuk {{ $item->proposal->judul }}">Pilih penawaran</a>
+                            @elseif ($item->urutan === 2 && $terverifikasi)
+                                <a href="{{ route('umkm.proposal.revisi', $item->proposal->id_proposal) }}" class="btn-dashboard" aria-label="Perbaiki proposal {{ $item->proposal->judul }}">Perbaiki proposal</a>
                             @endif
                         </div>
 

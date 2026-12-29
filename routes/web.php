@@ -183,6 +183,14 @@ Route::prefix('umkm')->name('umkm.')->middleware('umkm.verified')->group(functio
     Route::post('/proposal/ajukan', [UmkmProposalController::class, 'ajukanProposal'])
         ->name('proposal.ajukan');
 
+    Route::get('/proposal/{id}/revisi', [UmkmProposalController::class, 'revisi'])
+        ->whereNumber('id')
+        ->name('proposal.revisi');
+
+    Route::put('/proposal/{id}/revisi', [UmkmProposalController::class, 'kirimRevisi'])
+        ->whereNumber('id')
+        ->name('proposal.kirim-revisi');
+
     Route::get('/penawaran/{id}/pilih', [UmkmPenawaranController::class, 'pilih'])
         ->name('penawaran.pilih');
 

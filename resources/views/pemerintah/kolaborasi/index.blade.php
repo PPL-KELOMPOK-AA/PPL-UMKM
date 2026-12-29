@@ -12,7 +12,6 @@
         \App\Models\PenawaranPendanaan::STATUS_DISETUJUI => 'Berjalan',
         \App\Models\PenawaranPendanaan::STATUS_REVISI => 'Perlu revisi',
         \App\Models\PenawaranPendanaan::STATUS_DITOLAK => 'Ditolak',
-        \App\Models\PenawaranPendanaan::STATUS_TIDAK_DIPILIH => 'Tidak dipilih',
     ];
     $perluDitinjau = $ringkasan[\App\Models\PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH]['jumlah'];
 @endphp
@@ -21,7 +20,7 @@
 
 <div class="page-heading">
     <h1>Kolaborasi</h1>
-    <p>Semua penawaran investor ke UMKM. @if ($perluDitinjau > 0)<a href="{{ route('pemerintah.kolaborasi.index', ['status' => \App\Models\PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH]) }}" class="tautan-teks">{{ $perluDitinjau }} perlu ditinjau</a>@else Tidak ada yang perlu ditinjau.@endif</p>
+    <p>Penawaran investor ke UMKM. @if ($perluDitinjau > 0)<a href="{{ route('pemerintah.kolaborasi.index', ['status' => \App\Models\PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH]) }}" class="tautan-teks">{{ $perluDitinjau }} perlu ditinjau</a>@else Tidak ada yang perlu ditinjau.@endif</p>
 </div>
 
 @if (session('success'))

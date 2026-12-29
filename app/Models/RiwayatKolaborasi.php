@@ -29,6 +29,7 @@ class RiwayatKolaborasi extends Model
     public const JENIS_TIDAK_DIPILIH = 'penawaran_tidak_dipilih';
     public const JENIS_DISETUJUI    = 'kolaborasi_disetujui';
     public const JENIS_REVISI       = 'kolaborasi_revisi';
+    public const JENIS_PERBAIKAN    = 'perbaikan_dikirim';
     public const JENIS_DITOLAK      = 'kolaborasi_ditolak';
     public const JENIS_PROGRES      = 'progres_diperbarui';
 
@@ -41,6 +42,7 @@ class RiwayatKolaborasi extends Model
             self::JENIS_TIDAK_DIPILIH => ['label' => 'Penawaran Tidak Dipilih', 'badge' => 'muted',    'icon' => 'bi-dash-circle'],
             self::JENIS_DISETUJUI     => ['label' => 'Kolaborasi Disetujui',    'badge' => '',         'icon' => 'bi-patch-check'],
             self::JENIS_REVISI        => ['label' => 'Perlu Revisi',            'badge' => 'pending',  'icon' => 'bi-pencil-square'],
+            self::JENIS_PERBAIKAN     => ['label' => 'Perbaikan Dikirim UMKM',  'badge' => 'info',     'icon' => 'bi-arrow-repeat'],
             self::JENIS_DITOLAK       => ['label' => 'Kolaborasi Ditolak',      'badge' => 'rejected', 'icon' => 'bi-x-octagon'],
             self::JENIS_PROGRES       => ['label' => 'Progres Diperbarui',      'badge' => 'info',     'icon' => 'bi-list-check'],
         ];

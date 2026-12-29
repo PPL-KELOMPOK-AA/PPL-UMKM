@@ -1,7 +1,9 @@
 @extends('layouts.umkm')
 
-@section('title', 'Ajukan Proposal')
-@section('navbar-title', 'Ajukan Proposal')
+@php $revisi = isset($penawaran); @endphp
+
+@section('title', $revisi ? 'Perbaiki Proposal' : 'Ajukan Proposal')
+@section('navbar-title', $revisi ? 'Perbaiki Proposal' : 'Ajukan Proposal')
 
 @push('styles')
 <style>
@@ -167,8 +169,14 @@
 @section('content')
 
 <div class="page-heading">
-    <h1>Ajukan proposal</h1>
-    <p>Begitu terkirim, proposalmu langsung tampil di daftar investor.</p>
+    @if ($revisi)
+        <a href="{{ route('umkm.inovasi.index') }}#penawaran" class="tautan-kembali"><i class="bi bi-arrow-left" aria-hidden="true"></i> Inovasi Saya</a>
+        <h1>Perbaiki proposal</h1>
+        <p>{{ $proposal->judul }}</p>
+    @else
+        <h1>Ajukan proposal</h1>
+        <p>Begitu terkirim, proposalmu langsung tampil di daftar investor.</p>
+    @endif
 </div>
 
 @if (session('success'))
@@ -181,26 +189,40 @@
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">
-        Proposal belum terkirim. Periksa kolom yang ditandai merah, lalu pilih ulang berkasnya.
+        @if ($errors->has('revisi'))
+            {{ $errors->first('revisi') }}
+        @elseif ($revisi)
+            Perbaikan belum terkirim. Periksa kolom yang ditandai merah. Kalau tadi mengganti dokumen, pilih ulang berkasnya.
+        @else
+            Proposal belum terkirim. Periksa kolom yang ditandai merah, lalu pilih ulang berkasnya.
+        @endif
     </div>
 @endif
 
 <div class="dua-kolom">
-    <form action="{{ route('umkm.proposal.ajukan') }}" method="POST" enctype="multipart/form-data" id="proposalForm" class="kartu">
+    <form action="{{ $revisi ? route('umkm.proposal.kirim-revisi', $proposal->id_proposal) : route('umkm.proposal.ajukan') }}" method="POST" enctype="multipart/form-data" id="proposalForm" class="kartu">
         @csrf
+        @if ($revisi)
+            @method('PUT')
+        @endif
 
         <h2>Isi proposal</h2>
-        <p>Semua kolom wajib diisi.</p>
+        @if ($revisi)
+            <p class="kotak-catatan"><strong>Catatan pemerintah:</strong> {{ $penawaran->catatan_pemerintah ?: 'Tidak ada catatan.' }}</p>
+        @else
+            <p>Semua kolom wajib diisi.</p>
+        @endif
 
         <div class="isian">
             <div class="penuh">
                 <label for="judul" class="form-label">Judul proyek</label>
-                <input type="text" name="judul" id="judul" class="form-control @error('judul') is-invalid @enderror" value="{{ old('judul') }}" placeholder="Contoh: Pengering biji kopi tenaga surya" maxlength="255" required @error('judul') aria-invalid="true" aria-describedby="judul-salah" @enderror>
+                <input type="text" name="judul" id="judul" class="form-control @error('judul') is-invalid @enderror" value="{{ old('judul', $proposal->judul ?? '') }}" placeholder="Contoh: Pengering biji kopi tenaga surya" maxlength="255" required @error('judul') aria-invalid="true" aria-describedby="judul-salah" @enderror>
                 @error('judul')
                     <p class="salah" id="judul-salah">{{ $message }}</p>
                 @enderror
             </div>
 
+            @unless ($revisi)
             <div class="penuh">
                 <label for="dana_dibutuhkan" class="form-label">Dana yang dibutuhkan</label>
                 <div class="kotak-dana">
@@ -213,10 +235,11 @@
                     <p class="salah" id="dana_dibutuhkan-salah">{{ $message }}</p>
                 @enderror
             </div>
+            @endunless
 
             <div class="penuh">
                 <label for="deskripsi_inovasi" class="form-label">Deskripsi inovasi</label>
-                <textarea name="deskripsi_inovasi" id="deskripsi_inovasi" rows="6" class="form-control @error('deskripsi_inovasi') is-invalid @enderror" required @error('deskripsi_inovasi') aria-invalid="true" aria-describedby="deskripsi_inovasi-salah" @else aria-describedby="deskripsi_inovasi-bantuan" @enderror>{{ old('deskripsi_inovasi') }}</textarea>
+                <textarea name="deskripsi_inovasi" id="deskripsi_inovasi" rows="6" class="form-control @error('deskripsi_inovasi') is-invalid @enderror" required @error('deskripsi_inovasi') aria-invalid="true" aria-describedby="deskripsi_inovasi-salah" @else aria-describedby="deskripsi_inovasi-bantuan" @enderror>{{ old('deskripsi_inovasi', $proposal->deskripsi_inovasi ?? '') }}</textarea>
                 <p class="bantuan" id="deskripsi_inovasi-bantuan">Masalah yang kamu selesaikan, siapa pembelinya, dan dananya dipakai untuk apa.</p>
                 @error('deskripsi_inovasi')
                     <p class="salah" id="deskripsi_inovasi-salah">{{ $message }}</p>
@@ -225,10 +248,13 @@
 
             <div class="penuh">
                 <span class="form-label d-block" id="labelBerkas">Dokumen proposal</span>
-                <input type="file" name="file_proposal" id="file_proposal" class="visually-hidden" accept=".pdf,.docx" required aria-labelledby="labelBerkas teksBerkas" aria-describedby="fileClientErrorMessage">
+                <input type="file" name="file_proposal" id="file_proposal" class="visually-hidden" accept=".pdf,.docx" @required(! $revisi) aria-labelledby="labelBerkas teksBerkas" aria-describedby="fileClientErrorMessage">
+                @if ($revisi)
+                    <p class="bantuan mb-2">Dokumen sekarang: <a href="{{ str_starts_with($proposal->file_proposal, 'https://') ? $proposal->file_proposal : asset('storage/' . $proposal->file_proposal) }}" target="_blank" rel="noopener noreferrer" class="text-decoration-underline">buka {{ \Illuminate\Support\Str::upper(pathinfo($proposal->file_proposal, PATHINFO_EXTENSION)) }}</a></p>
+                @endif
                 <label for="file_proposal" class="upload-dropzone" id="dropzoneArea">
                     <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                    <span id="teksBerkas"><strong>Pilih berkas atau seret ke sini</strong> PDF atau DOCX, maksimal 10 MB. Sertakan rincian anggaran.</span>
+                    <span id="teksBerkas"><strong>{{ $revisi ? 'Ganti dokumen, pilih atau seret ke sini' : 'Pilih berkas atau seret ke sini' }}</strong> PDF atau DOCX, maksimal 10 MB. {{ $revisi ? 'Kosongkan kalau dokumennya tetap.' : 'Sertakan rincian anggaran.' }}</span>
                 </label>
 
                 <div id="fileClientError" class="d-none" role="alert"><p class="salah" id="fileClientErrorMessage"></p></div>
@@ -248,11 +274,23 @@
         </div>
 
         <div class="baris-tombol">
-            <a href="{{ route('umkm.dashboard') }}" class="btn-dashboard btn-dashboard-outline">Batal</a>
-            <button type="submit" class="btn-dashboard">Ajukan proposal</button>
+            <a href="{{ $revisi ? route('umkm.inovasi.index') . '#penawaran' : route('umkm.dashboard') }}" class="btn-dashboard btn-dashboard-outline">Batal</a>
+            <button type="submit" class="btn-dashboard">{{ $revisi ? 'Kirim perbaikan' : 'Ajukan proposal' }}</button>
         </div>
     </form>
 
+    @if ($revisi)
+    <section class="kartu">
+        <h2>Yang tidak bisa diubah</h2>
+        <p>Angka dan syarat ini sudah kamu sepakati dengan investor saat memilih penawarannya.</p>
+        <dl class="data-baris sempit">
+            <div><dt>Dana yang kamu butuhkan</dt><dd>Rp{{ number_format((float) $proposal->dana_dibutuhkan, 0, ',', '.') }}</dd></div>
+            <div><dt>Investor yang kamu pilih</dt><dd>{{ $penawaran->investor->nama_investor ?? 'Tidak tersedia' }}</dd></div>
+            <div><dt>Dana dari investor</dt><dd>Rp{{ number_format((float) $penawaran->jumlah_dana, 0, ',', '.') }}</dd></div>
+            <div><dt>Persyaratan investor</dt><dd>{{ $penawaran->persyaratan }}</dd></div>
+        </dl>
+    </section>
+    @else
     <section class="kartu">
         <h2>Setelah dikirim</h2>
         <ol class="alur">
@@ -262,6 +300,7 @@
             <li><strong>Jadi proyek</strong> Isi checklist supaya investor bisa memantau.</li>
         </ol>
     </section>
+    @endif
 </div>
 
 {{-- SCRIPT INTERAKTIF DRAG & DROP SERTA FORMATTER RUPIAH --}}

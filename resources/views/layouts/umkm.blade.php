@@ -2369,7 +2369,7 @@
                         [$judulKabar, $urlKabar] = match ($putusan->status) {
                             'disetujui_pemerintah' => ['Proposal disetujui pemerintah', route('umkm.inovasi.index') . '#proyek'],
                             'ditolak_pemerintah' => ['Proposal ditolak pemerintah', route('umkm.riwayat.show', $proposalKabar->id_proposal)],
-                            default => ['Pemerintah minta revisi', route('umkm.inovasi.index') . '#penawaran'],
+                            default => ['Pemerintah minta revisi', route('umkm.proposal.revisi', $proposalKabar->id_proposal)],
                         };
                         $kabar->push(['kunci' => 'p' . $putusan->id_penawaran . $putusan->status, 'waktu' => $putusan->ditinjau_pada, 'judul' => $judulKabar, 'isi' => $proposalKabar->judul, 'url' => $urlKabar]);
                     }
@@ -2389,8 +2389,8 @@
                 'menu' => [
                     ['Dashboard', 'house-door', 'umkm.dashboard', ['umkm.dashboard']],
                     ['Profil Usaha', 'person', 'umkm.profil', ['umkm.profil*']],
-                    ['Ajukan Proposal', 'file-earmark-plus', 'umkm.proposal.create', ['umkm.proposal.*'], 'gembok' => $terkunci],
-                    ['Inovasi Saya', 'lightbulb', 'umkm.inovasi.index', ['umkm.inovasi.*', 'umkm.penawaran.*']],
+                    ['Ajukan Proposal', 'file-earmark-plus', 'umkm.proposal.create', ['umkm.proposal.create'], 'gembok' => $terkunci],
+                    ['Inovasi Saya', 'lightbulb', 'umkm.inovasi.index', ['umkm.proposal.revisi', 'umkm.inovasi.*', 'umkm.penawaran.*']],
                     ['Infografis Progres', 'bar-chart-line', 'umkm.infografis.index', ['umkm.infografis.*'], 'gembok' => $terkunci],
                     ['Riwayat Inovasi', 'clock', 'umkm.riwayat.index', ['umkm.riwayat.*'], 'gembok' => $terkunci],
                     ['Regulasi Usaha', 'file-earmark-text', 'umkm.regulasi.index', ['umkm.regulasi.*'], 'gembok' => $terkunci],

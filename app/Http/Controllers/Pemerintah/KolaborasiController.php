@@ -9,6 +9,7 @@ use App\Models\Regulasi;
 use App\Models\RiwayatKolaborasi;
 use App\Services\Pemerintah\TinjauanKolaborasiService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 /**
  * SCRUM-18 & SCRUM-22: memantau daftar kolaborasi serta meninjau kesesuaian/kepatuhan kolaborasi UMKM - investor.
@@ -17,20 +18,19 @@ class KolaborasiController extends Controller
 {
     public function index(Request $request)
     {
-        $ringkasan = PenawaranPendanaan::ringkasanPerStatus();
-        $statusValid = array_keys(PenawaranPendanaan::statusMeta());
+        $statusMeta = Arr::except(PenawaranPendanaan::statusMeta(), PenawaranPendanaan::STATUS_TIDAK_DIPILIH);
+        $statusValid = array_keys($statusMeta);
+        $ringkasan = Arr::only(PenawaranPendanaan::ringkasanPerStatus(), $statusValid);
 
         // Filter status: nilai tak dikenal diabaikan (tampilkan semua)
         $filter = in_array($request->query('status'), $statusValid, true) ? $request->query('status') : null;
         $cari = trim((string) $request->query('q'));
 
         $query = PenawaranPendanaan::with(['proposal.umkm', 'investor'])
+            ->where('status', '!=', PenawaranPendanaan::STATUS_TIDAK_DIPILIH)
+            ->when($filter, fn ($q) => $q->where('status', $filter))
             ->orderByDesc('updated_at')
             ->orderByDesc('id_penawaran');
-
-        if ($filter) {
-            $query->where('status', $filter);
-        }
 
         if ($cari !== '') {
             $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $cari) . '%';
@@ -47,7 +47,7 @@ class KolaborasiController extends Controller
             'penawarans' => $penawarans,
             'ringkasan'  => $ringkasan,
             'totalSemua' => array_sum(array_column($ringkasan, 'jumlah')),
-            'statusMeta' => PenawaranPendanaan::statusMeta(),
+            'statusMeta' => $statusMeta,
             'filter'     => $filter,
             'cari'       => $cari,
         ]);
@@ -58,7 +58,7 @@ class KolaborasiController extends Controller
      */
     public function show($id)
     {
-        $penawaran = PenawaranPendanaan::with(['proposal.umkm', 'investor'])->findOrFail($id);
+        $penawaran = PenawaranPendanaan::with(['proposal.umkm', 'proposal.penawaran.investor', 'investor'])->findOrFail($id);
         $regulasis = Regulasi::orderBy('tanggal_berlaku', 'desc')->get();
 
         // SCRUM-19: linimasa aktivitas untuk kolaborasi ini (terlama -> terbaru)

@@ -103,6 +103,8 @@
             'label' => 'Tinjauan pemerintah untuk ' . $utama->proposal->judul,
             'angka' => 'Perlu revisi',
             'ket' => 'Catatan: ' . ($utama->terpilih->catatan_pemerintah ?: 'tidak ada catatan.'),
+            'tombol' => 'Perbaiki proposal',
+            'url' => route('umkm.proposal.revisi', $utama->proposal->id_proposal),
             'judulRincian' => 'Penawaran yang kamu pilih',
             'rincian' => $rincianSepakat($utama->terpilih),
         ];
@@ -171,8 +173,12 @@
                 'kolom' => ['Dana dibutuhkan' => $rupiah($item->proposal->dana_dibutuhkan), 'Status' => $item->kode === 'pilih' ? $item->masuk->count() . ' penawaran masuk' : $item->label],
                 'rinci' => 'Tahap ' . $item->langkah . ' dari 4',
                 'catatan' => $item->kode === 'revisi' && ! ($kodeSorotan === 'revisi' && $item === $utama) ? ($item->terpilih->catatan_pemerintah ?: 'Tidak ada catatan.') : null,
-                'aksi' => $item->kode === 'pilih' ? 'Pilih penawaran' : null,
-                'url' => $item->kode === 'pilih' ? route('umkm.penawaran.pilih', $item->proposal->id_proposal) : null,
+                'aksi' => ['pilih' => 'Pilih penawaran', 'revisi' => 'Perbaiki'][$item->kode] ?? null,
+                'url' => match ($item->kode) {
+                    'pilih' => route('umkm.penawaran.pilih', $item->proposal->id_proposal),
+                    'revisi' => route('umkm.proposal.revisi', $item->proposal->id_proposal),
+                    default => null,
+                },
             ]),
         ],
         [
@@ -342,11 +348,11 @@
                                 @foreach ($baris['kolom'] as $label => $nilai)
                                     <span class="kolom"><small>{{ $label }}</small> <span>{{ $nilai }}</span>@if ($loop->last && ! empty($baris['rinci'])) <small>{{ $baris['rinci'] }}</small>@endif</span>
                                 @endforeach
-                                @if (! empty($baris['catatan']))
-                                    <p class="catatan"><strong>Catatan pemerintah:</strong> {{ $baris['catatan'] }}</p>
-                                @endif
                                 @if ($baris['url'])
                                     <a href="{{ $baris['url'] }}" class="tombol-daftar {{ $grup['jenis'] === 'proposal' ? 'penting' : '' }}" aria-label="{{ $baris['aksi'] }}: {{ $baris['nama'] }}">{{ $baris['aksi'] }}</a>
+                                @endif
+                                @if (! empty($baris['catatan']))
+                                    <p class="catatan"><strong>Catatan pemerintah:</strong> {{ $baris['catatan'] }}</p>
                                 @endif
                             </li>
                         @endforeach
