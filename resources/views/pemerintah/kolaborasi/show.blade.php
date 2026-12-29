@@ -9,6 +9,7 @@
     $proposal = $penawaran->proposal;
     $umkm = $proposal?->umkm;
     $investor = $penawaran->investor;
+    $penawar = collect($proposal?->penawaran)->sortBy(fn ($tawaran) => $tawaran->status === PenawaranPendanaan::STATUS_TIDAK_DIPILIH);
 
     // Pemerintah baru memutuskan setelah UMKM memilih penawaran ini
     $belumGiliran = in_array($penawaran->status, [PenawaranPendanaan::STATUS_MENUNGGU, PenawaranPendanaan::STATUS_TIDAK_DIPILIH], true);
@@ -18,6 +19,7 @@
         PenawaranPendanaan::STATUS_DITOLAK => ['Tolak', 'Kolaborasi tidak dilanjutkan.'],
     ];
     $diputus = isset($keputusan[$penawaran->status]);
+    $sudahDirevisi = $penawaran->status === PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH && $penawaran->catatan_pemerintah;
     $dicentang = array_map('intval', old('regulasi_terpenuhi', $penawaran->regulasi_terpenuhi ?? []));
 @endphp
 
@@ -62,6 +64,16 @@
         height: 1.4em;
         flex-shrink: 0;
         margin: 0;
+    }
+
+    .penawar {
+        margin: 8px 0 -18px;
+    }
+
+    @media (min-width: 768px) {
+        .penawar li {
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr);
+        }
     }
 
     .tinjauan {
@@ -109,7 +121,33 @@
         <section class="kartu">
             <h2>Isi proposal</h2>
             <div class="isi-regulasi">{{ $proposal->deskripsi_inovasi ?? 'Tidak tersedia' }}</div>
+            @if ($proposal?->file_proposal)
+                <a href="{{ str_starts_with($proposal->file_proposal, 'https://') ? $proposal->file_proposal : asset('storage/' . $proposal->file_proposal) }}" target="_blank" rel="noopener noreferrer" class="btn-dashboard btn-dashboard-outline mt-3">Buka dokumen proposal</a>
+            @endif
         </section>
+
+        @if ($penawar->count() > 1)
+            <section class="kartu">
+                <h2>Investor yang menawar</h2>
+                <p>{{ $penawar->count() }} investor menawar proposal ini. UMKM memilih satu.</p>
+                <ul class="daftar-tinjau penawar">
+                    @foreach ($penawar as $tawaran)
+                        @php
+                            [$hasil, $warna] = match ($tawaran->status) {
+                                PenawaranPendanaan::STATUS_TIDAK_DIPILIH => ['Tidak dipilih', 'muted'],
+                                PenawaranPendanaan::STATUS_MENUNGGU => ['Menunggu UMKM', 'muted'],
+                                default => ['Dipilih UMKM', 'info'],
+                            };
+                        @endphp
+                        <li>
+                            <span class="judul">{{ $tawaran->investor->nama_investor ?? 'Tidak tersedia' }} <small>{{ $tawaran->investor?->jenis_investor }}</small></span>
+                            <span class="angka"><small>Dana ditawarkan</small> {{ $rupiah($tawaran->jumlah_dana) }}</span>
+                            <span><span class="status-badge {{ $warna }}">{{ $hasil }}</span></span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
         @unless ($belumGiliran)
             <fieldset class="kartu" aria-describedby="ket-regulasi">
@@ -139,9 +177,13 @@
         </section>
     @else
         <section class="kartu keputusan">
-            <h2>{{ $diputus ? 'Ubah keputusan' : 'Keputusanmu' }}</h2>
+            <h2>{{ $diputus ? 'Ubah keputusan' : ($sudahDirevisi ? 'Tinjau ulang' : 'Keputusanmu') }}</h2>
             @if ($penawaran->ditinjau_pada)
                 <p>Terakhir ditinjau {{ $penawaran->ditinjau_oleh ?? 'petugas' }}, {{ $penawaran->ditinjau_pada->locale('id')->translatedFormat('j M Y, H.i') }}.</p>
+            @endif
+
+            @if ($sudahDirevisi)
+                <p class="kotak-catatan"><strong>UMKM sudah mengirim perbaikan.</strong> Catatan revisi sebelumnya: {{ $penawaran->catatan_pemerintah }}</p>
             @endif
 
             <div class="isian">
@@ -163,7 +205,7 @@
                 <div data-wajib-saat="{{ PenawaranPendanaan::STATUS_REVISI }},{{ PenawaranPendanaan::STATUS_DITOLAK }}">
                     <label for="catatan_pemerintah" class="form-label">Catatan</label>
                     <textarea id="catatan_pemerintah" name="catatan_pemerintah" rows="3" maxlength="1000" class="form-control @error('catatan_pemerintah') is-invalid @enderror"
-                              aria-describedby="catatan-bantuan @error('catatan_pemerintah') catatan-salah @enderror" @error('catatan_pemerintah') aria-invalid="true" @enderror>{{ old('catatan_pemerintah', $penawaran->catatan_pemerintah) }}</textarea>
+                              aria-describedby="catatan-bantuan @error('catatan_pemerintah') catatan-salah @enderror" @error('catatan_pemerintah') aria-invalid="true" @enderror>{{ old('catatan_pemerintah', $sudahDirevisi ? '' : $penawaran->catatan_pemerintah) }}</textarea>
                     @error('catatan_pemerintah')
                         <p class="salah" id="catatan-salah">{{ $message }}</p>
                     @enderror
