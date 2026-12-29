@@ -161,7 +161,8 @@
         <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari judul proposal" placeholder="Cari judul proposal">
         <i class="bi bi-search" aria-hidden="true"></i>
     </div>
-    <select name="bidang" class="form-select" aria-label="Bidang usaha">
+    <label for="bidang" class="visually-hidden">Bidang usaha</label>
+    <select id="bidang" name="bidang" class="form-select">
         <option value="">Semua bidang usaha</option>
         @foreach ($bidangList as $bidang)
             <option value="{{ $bidang }}" @selected(request('bidang') == $bidang)>{{ $bidang }}</option>
@@ -200,8 +201,7 @@
                 <p class="uraian">{{ $p->deskripsi_inovasi }}</p>
                 <div class="bawah">
                     <div>Dana dibutuhkan <strong>{{ $rupiah($p->dana_dibutuhkan) }}</strong></div>
-                    <a href="{{ $diajukan ? route('investor.penawaran.index') : route('investor.proposal.show', $p->id_proposal) }}" class="tombol-daftar"
-                       aria-label="{{ $diajukan ? 'Lihat penawaranmu untuk' : 'Lihat proposal' }} {{ $p->judul }}, {{ $p->nama_usaha }}">{{ $diajukan ? 'Lihat penawaranmu' : 'Lihat proposal' }}</a>
+                    <a href="{{ $diajukan ? route('investor.penawaran.index') : route('investor.proposal.show', $p->id_proposal) }}" class="tombol-daftar">{{ $diajukan ? 'Lihat penawaranmu' : 'Lihat proposal' }}<span class="visually-hidden">{{ $diajukan ? ' untuk' : '' }} {{ $p->judul }}, {{ $p->nama_usaha }}</span></a>
                 </div>
                 @if (! $diajukan && $danaInvestor < $p->dana_dibutuhkan)
                     <p class="tanda">Danamu belum cukup untuk proposal ini.</p>
