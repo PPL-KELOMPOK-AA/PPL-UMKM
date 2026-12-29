@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 
 class InfografisController extends Controller
 {
+    private const ACCESS_DENIED_MESSAGE = 'Anda tidak memiliki akses ke halaman ini.';
+
     /**
      * Menampilkan daftar infografis seluruh proyek yang sedang berjalan milik investor (view-only).
      */
@@ -34,7 +36,7 @@ class InfografisController extends Controller
         }
 
         if (session('auth_role') !== 'investor') {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            abort(403, self::ACCESS_DENIED_MESSAGE);
         }
 
         $idInvestor = (int) session('auth_id');
@@ -56,7 +58,7 @@ class InfografisController extends Controller
         }
 
         if (session('auth_role') !== 'investor') {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            abort(403, self::ACCESS_DENIED_MESSAGE);
         }
 
         $idInvestor = (int) session('auth_id');
@@ -78,7 +80,7 @@ class InfografisController extends Controller
         }
 
         if (session('auth_role') !== 'investor') {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            abort(403, self::ACCESS_DENIED_MESSAGE);
         }
 
         $idInvestor = (int) session('auth_id');
