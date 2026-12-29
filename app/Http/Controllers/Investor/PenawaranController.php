@@ -15,7 +15,7 @@ class PenawaranController extends Controller
 {
     public function create($id)
     {
-        if ($tolak = $this->tolakJikaBukanInvestor()) {
+        if ($tolak = $this->tolakJikaBelumTerverifikasi()) {
             return $tolak;
         }
 
@@ -48,7 +48,7 @@ class PenawaranController extends Controller
 
     public function store(Request $request, $id)
     {
-        if ($tolak = $this->tolakJikaBukanInvestor()) {
+        if ($tolak = $this->tolakJikaBelumTerverifikasi()) {
             return $tolak;
         }
 
@@ -118,6 +118,24 @@ class PenawaranController extends Controller
         }
 
         return redirect()->route('login.pilih');
+    }
+
+    private function tolakJikaBelumTerverifikasi(): ?RedirectResponse
+    {
+        if ($tolak = $this->tolakJikaBukanInvestor()) {
+            return $tolak;
+        }
+
+        $status = DB::table('investors')
+            ->where('id_investor', session('auth_id'))
+            ->value('status_verifikasi');
+
+        if ($status === 'Terverifikasi') {
+            return null;
+        }
+
+        return redirect()->route('investor.proposal')
+            ->with('error', 'Kamu baru bisa menawar setelah akunmu terverifikasi. Cek statusnya di Profil Investor.');
     }
 
     private function danaTersedia()
