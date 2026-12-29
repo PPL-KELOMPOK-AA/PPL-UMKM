@@ -156,12 +156,13 @@ class PenawaranController extends Controller
         RiwayatKolaborasi::catat(
             $penawaran,
             RiwayatKolaborasi::JENIS_DIAJUKAN,
-            'investor',
-            $namaInvestor,
-            'Mengajukan penawaran Rp ' . number_format((float) $jumlahDana, 0, ',', '.')
-                . ' untuk proposal "' . $proposal->judul . '".',
-            null,
-            PenawaranPendanaan::STATUS_MENUNGGU
+            [
+                'aktor_peran'    => 'investor',
+                'aktor_nama'     => $namaInvestor,
+                'keterangan'     => 'Mengajukan penawaran Rp ' . number_format((float) $jumlahDana, 0, ',', '.')
+                    . ' untuk proposal "' . $proposal->judul . '".',
+                'status_sesudah' => PenawaranPendanaan::STATUS_MENUNGGU,
+            ]
         );
     }
 }

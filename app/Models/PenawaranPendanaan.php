@@ -98,4 +98,70 @@ class PenawaranPendanaan extends Model
         return $hasil;
     }
 
+    /**
+     * Susun baris riwayat untuk penawaran lama yang belum punya catatan (dipakai RiwayatKolaborasi::imporDariData).
+     */
+    public function susunRiwayatAwal(): array
+    {
+        $dana = 'Rp ' . number_format((float) $this->jumlah_dana, 0, ',', '.');
+
+        $pengajuan = [
+            'jenis' => RiwayatKolaborasi::JENIS_DIAJUKAN, 'aktor_peran' => 'investor',
+            'aktor_nama' => $this->investor->nama_investor ?? null,
+            'keterangan' => "Mengajukan penawaran {$dana}.", 'status_sesudah' => self::STATUS_MENUNGGU,
+            'created_at' => $this->created_at ?? now(), 'perkiraan' => false,
+        ];
+
+        return array_values(array_filter([
+            $pengajuan,
+            $this->susunRiwayatPilihan(),
+            $this->susunRiwayatTinjauan(),
+        ]));
+    }
+
+    /** Baris "dipilih" atau "tidak dipilih". Waktunya hanya perkiraan dari updated_at. */
+    private function susunRiwayatPilihan(): ?array
+    {
+        $pilihan = match ($this->status) {
+            self::STATUS_MENUNGGU_PEMERINTAH => [
+                'jenis' => RiwayatKolaborasi::JENIS_DIPILIH, 'aktor_peran' => 'umkm',
+                'aktor_nama' => $this->proposal->umkm->nama_usaha ?? null,
+                'keterangan' => 'Memilih penawaran ini.',
+            ],
+            self::STATUS_TIDAK_DIPILIH => [
+                'jenis' => RiwayatKolaborasi::JENIS_TIDAK_DIPILIH, 'aktor_peran' => 'sistem', 'aktor_nama' => null,
+                'keterangan' => 'UMKM memilih penawaran investor lain.',
+            ],
+            default => null,
+        };
+
+        if (! $pilihan) {
+            return null;
+        }
+
+        return $pilihan + [
+            'status_sebelum' => self::STATUS_MENUNGGU, 'status_sesudah' => $this->status,
+            'created_at' => $this->updated_at ?? now(), 'perkiraan' => true,
+        ];
+    }
+
+    /** Baris keputusan pemerintah, hanya kalau penawaran memang sudah ditinjau. */
+    private function susunRiwayatTinjauan(): ?array
+    {
+        $jenis = [
+            self::STATUS_DISETUJUI => RiwayatKolaborasi::JENIS_DISETUJUI,
+            self::STATUS_REVISI    => RiwayatKolaborasi::JENIS_REVISI,
+            self::STATUS_DITOLAK   => RiwayatKolaborasi::JENIS_DITOLAK,
+        ][$this->status] ?? null;
+
+        if (! $jenis || ! $this->ditinjau_pada) {
+            return null;
+        }
+
+        return [
+            'jenis' => $jenis, 'aktor_peran' => 'pemerintah', 'aktor_nama' => $this->ditinjau_oleh,
+            'keterangan' => $this->catatan_pemerintah, 'status_sesudah' => $this->status,
+            'created_at' => $this->ditinjau_pada, 'perkiraan' => false,
+        ];
+    }
 }

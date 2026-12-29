@@ -79,11 +79,13 @@ class TinjauanKolaborasiService
         RiwayatKolaborasi::catat(
             $penawaran,
             $this->jenisRiwayat($statusSesudah),
-            'pemerintah',
-            $usernamePemerintah,
-            $keterangan,
-            $statusSebelum,
-            $statusSesudah
+            [
+                'aktor_peran'    => 'pemerintah',
+                'aktor_nama'     => $usernamePemerintah,
+                'keterangan'     => $keterangan,
+                'status_sebelum' => $statusSebelum,
+                'status_sesudah' => $statusSesudah,
+            ]
         );
     }
 

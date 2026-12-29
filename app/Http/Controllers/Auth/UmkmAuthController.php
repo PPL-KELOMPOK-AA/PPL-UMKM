@@ -16,29 +16,8 @@ class UmkmAuthController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
-        ]);
-        $umkm = DB::table('umkms')
-            ->where('username', $request->username)
-            ->first();
-
-        if (!$umkm || !Hash::check($request->password, $umkm->password)) {
-            return back()
-                ->withErrors([
-                    'username' => 'Username atau password salah.',
-                ])
-                ->onlyInput('username');
-        }
-
-        $request->session()->regenerate();
-
-        $request->session()->put([
-            'auth_role' => 'umkm',
-            'auth_id' => $umkm->id_UMKM,
-            'auth_username' => $umkm->username,
-        ]);
+        $umkm = $this->masukSebagai($request, 'umkm', 'umkms');
+        $request->session()->put('auth_id', $umkm->id_UMKM);
 
         return redirect()->route('umkm.dashboard');
     }
