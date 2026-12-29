@@ -127,55 +127,13 @@ class RiwayatKolaborasi extends Model
         $jumlah = 0;
 
         PenawaranPendanaan::with(['investor', 'proposal.umkm'])->orderBy('id_penawaran')->chunk(200, function ($rows) use (&$jumlah) {
-            foreach ($rows as $p) {
-                if (static::where('id_penawaran', $p->id_penawaran)->exists()) {
+            foreach ($rows as $penawaran) {
+                if (static::where('id_penawaran', $penawaran->id_penawaran)->exists()) {
                     continue;
                 }
 
-                $investor = $p->investor->nama_investor ?? null;
-                $umkm = $p->proposal->umkm->nama_usaha ?? null;
-                $dana = 'Rp ' . number_format((float) $p->jumlah_dana, 0, ',', '.');
-
-                $baris = [[
-                    'jenis' => self::JENIS_DIAJUKAN, 'aktor_peran' => 'investor', 'aktor_nama' => $investor,
-                    'keterangan' => "Mengajukan penawaran {$dana}.", 'status_sesudah' => PenawaranPendanaan::STATUS_MENUNGGU,
-                    'created_at' => $p->created_at ?? now(), 'perkiraan' => false,
-                ]];
-
-                if ($p->status === PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH) {
-                    $baris[] = [
-                        'jenis' => self::JENIS_DIPILIH, 'aktor_peran' => 'umkm', 'aktor_nama' => $umkm,
-                        'keterangan' => 'Memilih penawaran ini.', 'status_sebelum' => PenawaranPendanaan::STATUS_MENUNGGU,
-                        'status_sesudah' => PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH,
-                        'created_at' => $p->updated_at ?? now(), 'perkiraan' => true,
-                    ];
-                }
-
-                if ($p->status === PenawaranPendanaan::STATUS_TIDAK_DIPILIH) {
-                    $baris[] = [
-                        'jenis' => self::JENIS_TIDAK_DIPILIH, 'aktor_peran' => 'sistem', 'aktor_nama' => null,
-                        'keterangan' => 'UMKM memilih penawaran investor lain.', 'status_sebelum' => PenawaranPendanaan::STATUS_MENUNGGU,
-                        'status_sesudah' => PenawaranPendanaan::STATUS_TIDAK_DIPILIH,
-                        'created_at' => $p->updated_at ?? now(), 'perkiraan' => true,
-                    ];
-                }
-
-                $jenisTinjau = [
-                    PenawaranPendanaan::STATUS_DISETUJUI => self::JENIS_DISETUJUI,
-                    PenawaranPendanaan::STATUS_REVISI    => self::JENIS_REVISI,
-                    PenawaranPendanaan::STATUS_DITOLAK   => self::JENIS_DITOLAK,
-                ][$p->status] ?? null;
-
-                if ($jenisTinjau && $p->ditinjau_pada) {
-                    $baris[] = [
-                        'jenis' => $jenisTinjau, 'aktor_peran' => 'pemerintah', 'aktor_nama' => $p->ditinjau_oleh,
-                        'keterangan' => $p->catatan_pemerintah, 'status_sesudah' => $p->status,
-                        'created_at' => $p->ditinjau_pada, 'perkiraan' => false,
-                    ];
-                }
-
-                foreach ($baris as $b) {
-                    static::create($b + ['id_penawaran' => $p->id_penawaran]);
+                foreach ($penawaran->susunRiwayatAwal() as $baris) {
+                    static::create($baris + ['id_penawaran' => $penawaran->id_penawaran]);
                     $jumlah++;
                 }
             }
