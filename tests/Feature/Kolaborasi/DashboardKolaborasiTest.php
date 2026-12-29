@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Kolaborasi;
 
 use App\Http\Controllers\Pemerintah\DashboardController;
 use App\Models\Inovasi;

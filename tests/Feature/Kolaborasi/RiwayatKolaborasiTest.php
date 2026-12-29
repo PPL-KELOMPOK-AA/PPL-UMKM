@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Kolaborasi;
 
 use App\Models\Investor;
 use App\Models\PenawaranPendanaan as P;

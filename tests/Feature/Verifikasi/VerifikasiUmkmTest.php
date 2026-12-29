@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Verifikasi;
 
 use App\Models\Investor;
 use App\Models\Proposal;
