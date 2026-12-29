@@ -67,29 +67,20 @@ class RiwayatKolaborasi extends Model
     }
 
     /**
-     * Mencatat satu aktivitas. Kegagalan mencatat TIDAK boleh menggagalkan proses utama
+     * Mencatat satu aktivitas. Isi $rincian: aktor_peran, aktor_nama, keterangan,
+     * status_sebelum, status_sesudah. Yang tidak diisi memakai nilai bawaan tabel.
+     *
+     * Kegagalan mencatat TIDAK boleh menggagalkan proses utama
      * (mis. tabel belum dimigrasi di komputer teman), jadi hanya dilaporkan ke log.
      */
-    public static function catat(
-        PenawaranPendanaan|int|null $penawaran,
-        string $jenis,
-        string $peran,
-        ?string $nama = null,
-        ?string $keterangan = null,
-        ?string $statusSebelum = null,
-        ?string $statusSesudah = null,
-    ): ?self {
+    public static function catat(PenawaranPendanaan|int|null $penawaran, string $jenis, array $rincian): ?self
+    {
         try {
             return static::create([
-                'id_penawaran'   => $penawaran instanceof PenawaranPendanaan ? $penawaran->id_penawaran : $penawaran,
-                'jenis'          => $jenis,
-                'status_sebelum' => $statusSebelum,
-                'status_sesudah' => $statusSesudah,
-                'aktor_peran'    => $peran,
-                'aktor_nama'     => $nama,
-                'keterangan'     => $keterangan,
-                'created_at'     => now(),
-            ]);
+                'id_penawaran' => $penawaran instanceof PenawaranPendanaan ? $penawaran->id_penawaran : $penawaran,
+                'jenis'        => $jenis,
+                'created_at'   => now(),
+            ] + $rincian);
         } catch (\Throwable $e) {
             report($e);
 
@@ -114,7 +105,11 @@ class RiwayatKolaborasi extends Model
             return null;
         }
 
-        return static::catat($idPenawaran, self::JENIS_PROGRES, 'umkm', $namaUmkm, $keterangan);
+        return static::catat($idPenawaran, self::JENIS_PROGRES, [
+            'aktor_peran' => 'umkm',
+            'aktor_nama'  => $namaUmkm,
+            'keterangan'  => $keterangan,
+        ]);
     }
 
     /**

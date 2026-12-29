@@ -126,11 +126,13 @@ class PenawaranController extends Controller
                 RiwayatKolaborasi::catat(
                     $penawaranTerpilih,
                     RiwayatKolaborasi::JENIS_DIPILIH,
-                    'umkm',
-                    $namaUmkm,
-                    'Memilih penawaran ini dan menunggu tinjauan pemerintah.',
-                    PenawaranPendanaan::STATUS_MENUNGGU,
-                    PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH
+                    [
+                        'aktor_peran'    => 'umkm',
+                        'aktor_nama'     => $namaUmkm,
+                        'keterangan'     => 'Memilih penawaran ini dan menunggu tinjauan pemerintah.',
+                        'status_sebelum' => PenawaranPendanaan::STATUS_MENUNGGU,
+                        'status_sesudah' => PenawaranPendanaan::STATUS_MENUNGGU_PEMERINTAH,
+                    ]
                 );
 
                 foreach (
@@ -143,11 +145,12 @@ class PenawaranController extends Controller
                     RiwayatKolaborasi::catat(
                         $lain,
                         RiwayatKolaborasi::JENIS_TIDAK_DIPILIH,
-                        'sistem',
-                        null,
-                        'UMKM memilih penawaran investor lain untuk proposal yang sama.',
-                        PenawaranPendanaan::STATUS_MENUNGGU,
-                        PenawaranPendanaan::STATUS_TIDAK_DIPILIH
+                        [
+                            'aktor_peran'    => 'sistem',
+                            'keterangan'     => 'UMKM memilih penawaran investor lain untuk proposal yang sama.',
+                            'status_sebelum' => PenawaranPendanaan::STATUS_MENUNGGU,
+                            'status_sesudah' => PenawaranPendanaan::STATUS_TIDAK_DIPILIH,
+                        ]
                     );
                 }
             });
